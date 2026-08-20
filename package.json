@@ -1,0 +1,20 @@
+{
+  "name": "nanjing-travel-map",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "南京旅游地图 - 标记景点美食、评价、一键生成一日游攻略",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "vue": "^3.4.21"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "vite": "^5.2.0"
+  }
+}
