@@ -124,13 +124,15 @@ export default {
       showAdd.value = true
     }
 
-    function saveNewMarker(data) {
-      const m = store.addMarker({ ...data, lat: pendingLatlng.value.lat, lng: pendingLatlng.value.lng })
+    async function saveNewMarker(data) {
+      const m = await store.addMarker({ ...data, lat: pendingLatlng.value.lat, lng: pendingLatlng.value.lng })
       showAdd.value = false
       pendingLatlng.value = null
-      activeId.value = m.id
-      nextTick(() => mapRef.value?.flyTo(m.lat, m.lng, 15))
-      showToast(`已添加「${m.name}」`)
+      if (m) {
+        activeId.value = m.id
+        nextTick(() => mapRef.value?.flyTo(m.lat, m.lng, 15))
+        showToast(`已添加「${m.name}」`)
+      }
     }
 
     function openReview(m) { detailMarker.value = null; reviewMarker.value = m }
@@ -207,24 +209,24 @@ export default {
       routeView.value = null
     }
 
-    function addSpotToMarkers(spot) {
+    async function addSpotToMarkers(spot) {
       if (state.markers.some(m => m.name === spot.name)) {
         showToast(`「${spot.name}」已在标记中`)
         return
       }
       const cat = spot.category === 'transit' ? 'scenic' : spot.category
-      store.addMarker({ name: spot.name, category: cat, lat: spot.lat, lng: spot.lng, desc: spot.tip || '', tags: [] })
+      await store.addMarker({ name: spot.name, category: cat, lat: spot.lat, lng: spot.lng, desc: spot.tip || '', tags: [] })
       showToast(`已加入「${spot.name}」`)
     }
 
-    function addRouteToMarkers(r) {
+    async function addRouteToMarkers(r) {
       let added = 0
-      r.spots.forEach(spot => {
-        if (state.markers.some(m => m.name === spot.name)) return
+      for (const spot of r.spots) {
+        if (state.markers.some(m => m.name === spot.name)) continue
         const cat = spot.category === 'transit' ? 'scenic' : spot.category
-        store.addMarker({ name: spot.name, category: cat, lat: spot.lat, lng: spot.lng, desc: spot.tip || '', tags: [] })
-        added++
-      })
+        const m = await store.addMarker({ name: spot.name, category: cat, lat: spot.lat, lng: spot.lng, desc: spot.tip || '', tags: [] })
+        if (m) added++
+      }
       showToast(added ? `已加入 ${added} 处到我的标记` : '该路线景点已全部在标记中')
     }
 
