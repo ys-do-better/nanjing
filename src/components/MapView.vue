@@ -5,6 +5,10 @@
       <span>👆 点击地图选择位置</span>
       <button class="btn btn-ghost btn-sm" @click="$emit('cancel-add')">取消</button>
     </div>
+    <div v-if="drawMode" class="draw-hint">
+      <span>✏️ 点击地图添加路线点 ({{ drawPoints.length }})</span>
+      <button class="btn btn-ghost btn-sm" @click="$emit('cancel-draw')">退出绘制</button>
+    </div>
     <div v-if="showLocate" class="locate-btn" @click="locateMe">📍 定位</div>
   </div>
 </template>
@@ -20,10 +24,13 @@ export default {
     markers: { type: Array, default: () => [] },
     activeId: { type: String, default: null },
     addMode: { type: Boolean, default: false },
+    drawMode: { type: Boolean, default: false },
+    drawPoints: { type: Array, default: () => [] },
+    citywalks: { type: Array, default: () => [] },
     route: { type: Array, default: null },
     routeView: { type: Object, default: null }
   },
-  emits: ['marker-click', 'map-click', 'add-marker', 'cancel-add'],
+  emits: ['marker-click', 'map-click', 'add-marker', 'cancel-add', 'draw-point', 'cancel-draw'],
   setup(props, { emit, expose }) {
     const mapEl = ref(null)
     const showLocate = ref(true)
@@ -31,6 +38,8 @@ export default {
     const markerLayer = L.layerGroup()
     const routeLayer = L.layerGroup()
     const routeViewLayer = L.layerGroup()
+    const drawLayer = L.layerGroup()
+    const citywalkLayer = L.layerGroup()
 
     function makeIcon(marker, active) {
       const cfg = CATEGORY_CONFIG[marker.category]
@@ -100,6 +109,39 @@ export default {
       routeViewLayer.clearLayers()
     }
 
+    function renderDraw() {
+      drawLayer.clearLayers()
+      const pts = props.drawPoints
+      if (!pts || pts.length === 0) return
+      const latlngs = pts.map(p => [p.lat, p.lng])
+      if (latlngs.length >= 2) {
+        L.polyline(latlngs, { color: '#0d9488', weight: 4, opacity: 0.8, dashArray: '6 6' }).addTo(drawLayer)
+      }
+      pts.forEach((p, i) => {
+        const isLast = i === pts.length - 1
+        L.circleMarker([p.lat, p.lng], {
+          radius: isLast ? 7 : 5, color: '#fff', weight: 2,
+          fillColor: isLast ? '#0d9488' : '#7c2d12', fillOpacity: 1
+        }).bindTooltip(`${i + 1}`, { direction: 'top', permanent: false }).addTo(drawLayer)
+      })
+    }
+
+    function renderCitywalks() {
+      citywalkLayer.clearLayers()
+      if (!props.citywalks || props.citywalks.length === 0) return
+      props.citywalks.forEach(cw => {
+        if (!cw.points || cw.points.length < 2) return
+        const latlngs = cw.points.map(p => [p.lat, p.lng])
+        const color = cw.color || '#7c2d12'
+        L.polyline(latlngs, { color, weight: 3, opacity: 0.7 }).addTo(citywalkLayer)
+        const start = latlngs[0], end = latlngs[latlngs.length - 1]
+        L.circleMarker(start, { radius: 6, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 })
+          .bindTooltip(`起: ${cw.name}`, { direction: 'top' }).addTo(citywalkLayer)
+        L.circleMarker(end, { radius: 6, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 })
+          .bindTooltip(`终: ${cw.name}`, { direction: 'top' }).addTo(citywalkLayer)
+      })
+    }
+
     function flyTo(lat, lng, zoom = 15) {
       if (map) map.flyTo([lat, lng], zoom, { duration: 0.8 })
     }
@@ -138,10 +180,14 @@ export default {
       markerLayer.addTo(map)
       routeLayer.addTo(map)
       routeViewLayer.addTo(map)
+      citywalkLayer.addTo(map)
+      drawLayer.addTo(map)
       renderMarkers()
+      renderCitywalks()
 
       map.on('click', (e) => {
         if (props.addMode) emit('add-marker', { lat: e.latlng.lat, lng: e.latlng.lng })
+        else if (props.drawMode) emit('draw-point', { lat: e.latlng.lat, lng: e.latlng.lng })
         else emit('map-click', { lat: e.latlng.lat, lng: e.latlng.lng })
       })
     })
@@ -153,6 +199,9 @@ export default {
     watch(() => props.route, renderRoute, { deep: true })
     watch(() => props.routeView, renderRouteView, { deep: true })
     watch(() => props.addMode, (v) => { if (mapEl.value) mapEl.value.style.cursor = v ? 'crosshair' : '' })
+    watch(() => props.drawMode, (v) => { if (mapEl.value) mapEl.value.style.cursor = v ? 'crosshair' : '' })
+    watch(() => props.drawPoints, renderDraw, { deep: true })
+    watch(() => props.citywalks, renderCitywalks, { deep: true })
 
     expose({ flyTo, invalidate, clearRouteView })
     return { mapEl, showLocate, locateMe }
@@ -166,6 +215,12 @@ export default {
 .add-hint {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
   background: var(--color-primary); color: #fff; padding: 8px 14px;
+  border-radius: 20px; font-size: 13px; display: flex; align-items: center; gap: 10px;
+  box-shadow: var(--shadow-md); z-index: 500; white-space: nowrap;
+}
+.draw-hint {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  background: var(--color-accent); color: #fff; padding: 8px 14px;
   border-radius: 20px; font-size: 13px; display: flex; align-items: center; gap: 10px;
   box-shadow: var(--shadow-md); z-index: 500; white-space: nowrap;
 }

@@ -7,6 +7,7 @@
           <div>
             <h3>{{ marker.name }}</h3>
             <div class="dh-tags">
+              <span class="dh-subtype">{{ subtype }}</span>
               <span v-if="marker.group" class="tag tag-food">📂{{ marker.group }}</span>
               <span v-for="t in (marker.tags||[])" :key="t" class="dh-tag">{{ t }}</span>
               <span v-if="marker.visited" class="tag tag-visited">✓ 已去过</span>
@@ -64,6 +65,7 @@
 import { computed } from 'vue'
 import { CATEGORY_CONFIG } from '../utils/nanjing-data.js'
 import { getSpotDetail, foodLevel, extractNotice } from '../utils/spot-details.js'
+import { classifySubtype } from '../utils/classify.js'
 
 export default {
   props: { marker: { type: Object, required: true } },
@@ -71,6 +73,7 @@ export default {
   setup(props) {
     const cfg = computed(() => CATEGORY_CONFIG[props.marker.category] || CATEGORY_CONFIG.scenic)
     const detail = computed(() => getSpotDetail(props.marker.name))
+    const subtype = computed(() => props.marker.subtype || classifySubtype(props.marker))
     const intro = computed(() => detail.value?.intro || props.marker.desc || '暂无介绍')
     const notices = computed(() => {
       if (detail.value?.notice?.length) return detail.value.notice
@@ -81,7 +84,7 @@ export default {
       if (props.marker.category === 'food') return foodLevel(props.marker.rec || 0)
       return 3
     })
-    return { cfg, intro, notices, level }
+    return { cfg, subtype, intro, notices, level }
   }
 }
 </script>
@@ -96,6 +99,7 @@ export default {
 .dh-title h3 { font-size: 18px; color: var(--color-ink); line-height: 1.3; }
 .dh-tags { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
 .dh-tag { font-size: 11px; background: var(--color-paper-2); color: var(--color-text-light); padding: 1px 7px; border-radius: 8px; }
+.dh-subtype { font-size: 11px; background: #e0f2fe; color: #075985; padding: 1px 7px; border-radius: 8px; font-weight: 500; }
 .detail-section { margin-bottom: 16px; }
 .detail-section.recommend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--color-paper-2); padding: 12px; border-radius: var(--radius-md); margin-bottom: 16px; }
 .ds-label { font-size: 13px; font-weight: 600; color: var(--color-ink); margin-bottom: 6px; }

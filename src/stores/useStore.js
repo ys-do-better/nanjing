@@ -4,6 +4,7 @@ import { RECOMMEND_ROUTES } from '../utils/routes-data.js'
 import { FOOD_SPOTS } from '../utils/food-data.js'
 import { loadStorage, saveStorage } from '../utils/storage.js'
 import { supabase, supabaseEnabled } from '../utils/supabase.js'
+import { classifySubtype } from '../utils/classify.js'
 
 const foodRankMap = new Map()
 ;(() => {
@@ -17,9 +18,14 @@ const foodRankMap = new Map()
   })
 })()
 
+function withSubtype(m) {
+  m.subtype = classifySubtype(m)
+  return m
+}
+
 function buildAllPreset() {
   const map = new Map()
-  const add = (m) => { if (!map.has(m.name)) map.set(m.name, m) }
+  const add = (m) => { if (!map.has(m.name)) map.set(m.name, withSubtype(m)) }
   let order = 0
   PRESET_MARKERS.forEach((m) => add({
     id: `preset_${order++}`, name: m.name, category: m.category, lat: m.lat, lng: m.lng,
@@ -44,24 +50,28 @@ function buildAllPreset() {
 }
 
 function rowToMarker(r) {
-  return {
+  const m = {
     id: r.id, name: r.name, category: r.category, lat: r.lat, lng: r.lng,
     desc: r.descr || '', tags: r.tags || [], group: r.grp || '', rec: r.rec || 0, rank: r.rank || 0,
     visited: r.visited || false, rating: r.rating || 0, reviews: r.reviews || [],
     isPreset: r.is_preset || false, createdAt: r.created_at || 0
   }
+  m.subtype = r.subtype || classifySubtype(m)
+  return m
 }
 function markerToRow(m) {
   return {
     name: m.name, category: m.category, lat: m.lat, lng: m.lng,
     descr: m.desc || '', tags: m.tags || [], grp: m.group || '', rec: m.rec || 0, rank: m.rank || 0,
     visited: m.visited || false, rating: m.rating || 0, reviews: m.reviews || [],
-    is_preset: m.isPreset || false, created_at: m.createdAt || Date.now()
+    is_preset: m.isPreset || false, created_at: m.createdAt || Date.now(),
+    subtype: m.subtype || classifySubtype(m)
   }
 }
 
 const state = reactive({
   markers: loadStorage('markers', []) || [],
+  citywalks: loadStorage('citywalks', []) || [],
   preferences: loadStorage('preferences', { pace: 'normal', interest: 'balanced', budget: 'medium', startHour: 9 }),
   loading: false,
   online: false
@@ -102,6 +112,22 @@ function subscribeRealtime() {
       if (idx >= 0) state.markers.splice(idx, 1)
     })
     .subscribe()
+  supabase.channel('citywalks-changes')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'citywalks' }, ({ new: row }) => {
+      if (!state.citywalks.some(x => x.id === row.id)) state.citywalks.push(row)
+    })
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'citywalks' }, ({ old: row }) => {
+      const idx = state.citywalks.findIndex(x => x.id === row.id)
+      if (idx >= 0) state.citywalks.splice(idx, 1)
+    })
+    .subscribe()
+}
+
+async function loadCitywalks() {
+  const { data, error } = await supabase.from('citywalks').select('*').order('created_at', { ascending: false })
+  if (error) { console.error('loadCitywalks', error); return }
+  state.citywalks.splice(0, state.citywalks.length, ...data)
+  saveStorage('citywalks', data)
 }
 
 async function initRemote() {
@@ -115,6 +141,7 @@ async function initRemote() {
       saveStorage('markers', remote)
       state.online = true
     }
+    await loadCitywalks()
   } catch (e) { console.error('initRemote', e) }
   state.loading = false
   if (state.online) subscribeRealtime()
@@ -198,9 +225,34 @@ export function useStore() {
   function setPreferences(pref) { Object.assign(state.preferences, pref) }
   function resetToPreset() { state.markers.splice(0, state.markers.length, ...buildAllPreset()) }
 
+  async function addCitywalk(data) {
+    const row = { name: data.name, color: data.color || '#7c2d12', points: data.points, created_at: Date.now() }
+    if (state.online) {
+      const { data: inserted, error } = await supabase.from('citywalks').insert(row).select().single()
+      if (error) { console.error('addCitywalk', error); return null }
+      if (!state.citywalks.some(x => x.id === inserted.id)) state.citywalks.unshift(inserted)
+      return inserted
+    }
+    const cw = { id: `local_cw_${Date.now()}`, ...row }
+    state.citywalks.unshift(cw)
+    saveStorage('citywalks', state.citywalks)
+    return cw
+  }
+
+  async function deleteCitywalk(id) {
+    const idx = state.citywalks.findIndex(x => x.id === id)
+    if (idx >= 0) state.citywalks.splice(idx, 1)
+    saveStorage('citywalks', state.citywalks)
+    if (state.online) {
+      const { error } = await supabase.from('citywalks').delete().eq('id', id)
+      if (error) console.error('deleteCitywalk', error)
+    }
+  }
+
   return {
     state, scenicMarkers, foodMarkers, visitedMarkers,
     addMarker, updateMarker, deleteMarker, toggleVisited, addReview, deleteReview,
-    setPreferences, resetToPreset
+    setPreferences, resetToPreset,
+    addCitywalk, deleteCitywalk
   }
 }

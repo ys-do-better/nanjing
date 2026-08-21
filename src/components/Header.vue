@@ -16,6 +16,7 @@
 
     <div class="header-actions">
       <button class="icon-btn" title="推荐路线" @click="$emit('routes')">🧭<span class="lbl">路线</span></button>
+      <button class="icon-btn" title="Citywalk" @click="$emit('citywalk')">🚶<span class="lbl">漫步</span></button>
       <button class="icon-btn" title="添加标记" @click="$emit('add')">➕<span class="lbl">标记</span></button>
       <button class="icon-btn primary" title="一键生成攻略" @click="$emit('guide')">✨<span class="lbl">攻略</span></button>
       <button class="icon-btn" title="偏好设置" @click="$emit('pref')">⚙️<span class="lbl">偏好</span></button>
@@ -27,7 +28,7 @@
 import { computed } from 'vue'
 export default {
   props: { weather: { type: Object, default: null } },
-  emits: ['add', 'guide', 'pref', 'routes'],
+  emits: ['add', 'guide', 'pref', 'routes', 'citywalk'],
   setup(props) {
     const greeting = computed(() => {
       const h = new Date().getHours()

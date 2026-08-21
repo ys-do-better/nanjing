@@ -1,6 +1,6 @@
 <template>
   <div class="app-layout">
-    <Header :weather="weather" @add="startAdd" @guide="generate" @pref="showPref = true" @routes="showRoutes = true" />
+    <Header :weather="weather" @add="startAdd" @guide="generate" @pref="showPref = true" @routes="showRoutes = true" @citywalk="showCitywalk = true" />
 
     <div class="app-body">
       <Sidebar
@@ -20,11 +20,17 @@
           :markers="state.markers"
           :active-id="activeId"
           :add-mode="addMode"
+          :draw-mode="drawMode"
+          :draw-points="drawPoints"
+          :citywalks="state.citywalks"
           :route="route"
           :route-view="routeView"
           @marker-click="openDetail"
+          @map-click="onMapClick"
           @add-marker="onMapPick"
+          @draw-point="onDrawPoint"
           @cancel-add="addMode = false"
+          @cancel-draw="cancelDraw"
         />
         <button v-if="!sidebarOpen" class="mobile-list-btn" @click="sidebarOpen = true">📋 标记列表</button>
         <button v-if="route" class="clear-route-btn" @click="route = null">✕ 清除攻略路线</button>
@@ -33,6 +39,7 @@
           <span class="rvb-info">{{ routeView.spots.length }} 处 · {{ routeView.duration }}</span>
           <button class="rvb-close" @click="clearRouteView">✕ 收起</button>
         </div>
+        <NearbyPanel v-if="nearbyCenter" :center="nearbyCenter" :markers="state.markers" @close="nearbyCenter = null" @select="selectMarker" />
       </div>
     </div>
 
@@ -42,6 +49,9 @@
     <GuideModal v-if="guide" :guide="guide" @close="guide = null" @locate="locateSpot" @view-route="viewRoute" @regenerate="regenerate" />
     <RoutesPanel v-if="showRoutes" @close="showRoutes = false" @view="viewRecommendRoute" @add-spot="addSpotToMarkers" @add-route="addRouteToMarkers" />
     <MarkerDetailModal v-if="detailMarker" :marker="detailMarker" @close="detailMarker = null" @review="openReview" @toggle-visited="toggleVisited" @locate="locateMarker" />
+    <CitywalkPanel v-if="showCitywalk" :citywalks="state.citywalks" :drawing="drawMode" :draw-points="drawPoints"
+      @close="showCitywalk = false" @start-draw="startDraw" @undo-point="undoDrawPoint" @clear-draw="clearDraw"
+      @cancel-draw="cancelDraw" @save-citywalk="saveCitywalk" @view="viewCitywalk" @delete="deleteCitywalk" />
 
     <div v-if="toast" class="toast">{{ toast }}</div>
   </div>
@@ -58,13 +68,15 @@ import PreferenceModal from './components/PreferenceModal.vue'
 import GuideModal from './components/GuideModal.vue'
 import RoutesPanel from './components/RoutesPanel.vue'
 import MarkerDetailModal from './components/MarkerDetailModal.vue'
+import NearbyPanel from './components/NearbyPanel.vue'
+import CitywalkPanel from './components/CitywalkPanel.vue'
 import { useStore } from './stores/useStore.js'
 import { fetchWeather } from './utils/weather.js'
 import { generateGuide } from './utils/guide.js'
 
 export default {
   name: 'App',
-  components: { Header, Sidebar, MapView, AddMarkerModal, ReviewModal, PreferenceModal, GuideModal, RoutesPanel, MarkerDetailModal },
+  components: { Header, Sidebar, MapView, AddMarkerModal, ReviewModal, PreferenceModal, GuideModal, RoutesPanel, MarkerDetailModal, NearbyPanel, CitywalkPanel },
   setup() {
     const store = useStore()
     const { state } = store
@@ -83,6 +95,10 @@ export default {
     const showRoutes = ref(false)
     const detailMarker = ref(null)
     const sidebarOpen = ref(false)
+    const nearbyCenter = ref(null)
+    const showCitywalk = ref(false)
+    const drawMode = ref(false)
+    const drawPoints = ref([])
     const toast = ref('')
     let toastTimer = null
 
@@ -230,14 +246,70 @@ export default {
       showToast(added ? `已加入 ${added} 处到我的标记` : '该路线景点已全部在标记中')
     }
 
+    function onMapClick(latlng) {
+      nearbyCenter.value = latlng
+    }
+
+    function startDraw() {
+      drawMode.value = true
+      drawPoints.value = []
+      showToast('在地图上点击添加路线点')
+    }
+
+    function onDrawPoint(latlng) {
+      drawPoints.value.push(latlng)
+    }
+
+    function undoDrawPoint() {
+      drawPoints.value.pop()
+    }
+
+    function clearDraw() {
+      drawPoints.value = []
+    }
+
+    function cancelDraw() {
+      drawMode.value = false
+      drawPoints.value = []
+    }
+
+    async function saveCitywalk(data) {
+      const cw = await store.addCitywalk(data)
+      drawMode.value = false
+      drawPoints.value = []
+      if (cw) showToast(`已保存路线「${data.name}」`)
+    }
+
+    function viewCitywalk(cw) {
+      showCitywalk.value = false
+      nextTick(() => {
+        mapRef.value?.invalidate()
+        if (cw.points && cw.points.length) {
+          const lats = cw.points.map(p => p.lat), lngs = cw.points.map(p => p.lng)
+          const center = [(Math.min(...lats) + Math.max(...lats)) / 2, (Math.min(...lngs) + Math.max(...lngs)) / 2]
+          mapRef.value?.flyTo(center[0], center[1], 14)
+        }
+      })
+    }
+
+    async function deleteCitywalk(cw) {
+      if (confirm(`确定删除路线「${cw.name}」吗？`)) {
+        await store.deleteCitywalk(cw.id)
+        showToast('已删除路线')
+      }
+    }
+
     return {
       state, mapRef, weather, activeId, addMode, pendingLatlng, showAdd,
       reviewMarker, showPref, guide, route, routeView, showRoutes, detailMarker, sidebarOpen, toast,
+      nearbyCenter, showCitywalk, drawMode, drawPoints,
       selectMarker, startAdd, onMapPick, saveNewMarker, openReview,
       submitReview, deleteReview, toggleVisited, confirmDelete, savePref,
       generate, regenerate, locateSpot, viewRoute,
       viewRecommendRoute, clearRouteView, addSpotToMarkers, addRouteToMarkers,
-      openDetail, locateMarker
+      openDetail, locateMarker,
+      onMapClick, startDraw, onDrawPoint, undoDrawPoint, clearDraw, cancelDraw,
+      saveCitywalk, viewCitywalk, deleteCitywalk
     }
   }
 }

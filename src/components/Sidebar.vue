@@ -12,6 +12,13 @@
       <input v-model="keyword" class="form-control" placeholder="🔍 搜索景点或美食..." />
     </div>
 
+    <div v-if="subtypeOptions.length > 1" class="sb-subtype-filter">
+      <button v-for="st in subtypeOptions" :key="st"
+        :class="{ active: subtypeFilter === st }" @click="subtypeFilter = subtypeFilter === st ? '' : st">
+        {{ st }}
+      </button>
+    </div>
+
     <div class="sb-stats">
       <span>共 {{ filtered.length }} 处</span>
       <span class="dot">·</span>
@@ -37,6 +44,7 @@
           <div class="mc-meta">
             <span v-if="m.rating" class="mc-stars">★ {{ m.rating }}</span>
             <span v-if="m.reviews?.length" class="mc-reviews">{{ m.reviews.length }}评</span>
+            <span v-if="m.subtype" class="mc-subtype">{{ m.subtype }}</span>
             <span v-for="t in (m.tags || []).slice(0,2)" :key="t" class="mc-tag">{{ t }}</span>
           </div>
           <div v-if="m.group || m.rec" class="mc-food">
@@ -59,6 +67,7 @@
 <script>
 import { ref, computed } from 'vue'
 import { CATEGORY_CONFIG } from '../utils/nanjing-data.js'
+import { SCENIC_SUBTYPES, FOOD_SUBTYPES, classifySubtype } from '../utils/classify.js'
 
 export default {
   props: {
@@ -70,6 +79,7 @@ export default {
   setup(props) {
     const tab = ref('all')
     const keyword = ref('')
+    const subtypeFilter = ref('')
     const tabs = [
       { key: 'all', label: '全部', icon: '📍' },
       { key: 'scenic', label: '景点', icon: '🏛️' },
@@ -78,11 +88,20 @@ export default {
     ]
     const cfg = (m) => CATEGORY_CONFIG[m.category] || CATEGORY_CONFIG.scenic
 
+    const subtypeOptions = computed(() => {
+      if (tab.value === 'scenic') return SCENIC_SUBTYPES
+      if (tab.value === 'food') return FOOD_SUBTYPES
+      return []
+    })
+
     const filtered = computed(() => {
       let list = props.markers
       if (tab.value === 'scenic') list = list.filter(m => m.category === 'scenic')
       else if (tab.value === 'food') list = list.filter(m => m.category === 'food')
       else if (tab.value === 'visited') list = list.filter(m => m.visited)
+      if (subtypeFilter.value) {
+        list = list.filter(m => (m.subtype || classifySubtype(m)) === subtypeFilter.value)
+      }
       if (keyword.value.trim()) {
         const kw = keyword.value.trim().toLowerCase()
         list = list.filter(m => m.name.toLowerCase().includes(kw) || (m.desc || '').includes(keyword.value))
@@ -103,7 +122,7 @@ export default {
       return (rated.reduce((s, m) => s + m.rating, 0) / rated.length).toFixed(1)
     })
 
-    return { tab, keyword, tabs, cfg, filtered, countOf, visitedCount, avgRating }
+    return { tab, keyword, subtypeFilter, subtypeOptions, tabs, cfg, filtered, countOf, visitedCount, avgRating, classifySubtype }
   }
 }
 </script>
@@ -124,6 +143,10 @@ export default {
 .sb-tabs button.active { background: var(--color-primary); color: #fff; }
 .cnt { font-size: 11px; opacity: 0.7; }
 .sb-search { padding: 0 12px 8px; }
+.sb-subtype-filter { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 8px; }
+.sb-subtype-filter button { padding: 3px 9px; border-radius: 12px; font-size: 11px; background: var(--color-paper-2); color: var(--color-text-light); transition: all 0.15s; }
+.sb-subtype-filter button.active { background: var(--color-accent); color: #fff; }
+.sb-subtype-filter button:hover { background: var(--color-border); }
 .sb-stats { padding: 0 14px 8px; font-size: 12px; color: var(--color-text-light); display: flex; gap: 4px; align-items: center; }
 .dot { opacity: 0.4; }
 .sb-list { flex: 1; overflow-y: auto; padding: 0 10px 16px; }
@@ -146,6 +169,7 @@ export default {
 .mc-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-light); flex-wrap: wrap; }
 .mc-stars { color: var(--color-gold); font-weight: 500; }
 .mc-tag { background: var(--color-paper-2); padding: 1px 6px; border-radius: 8px; }
+.mc-subtype { background: #e0f2fe; color: #075985; padding: 1px 6px; border-radius: 8px; font-size: 11px; }
 .mc-food { display: flex; align-items: center; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
 .mc-group { font-size: 11px; background: #dcfce7; color: #166534; padding: 1px 7px; border-radius: 8px; }
 .mc-rec { font-size: 11px; background: #fef3c7; color: #b45309; padding: 1px 7px; border-radius: 8px; }
