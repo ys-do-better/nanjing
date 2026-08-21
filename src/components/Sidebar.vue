@@ -169,11 +169,11 @@ export default {
 .mc-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-light); flex-wrap: wrap; }
 .mc-stars { color: var(--color-gold); font-weight: 500; }
 .mc-tag { background: var(--color-paper-2); padding: 1px 6px; border-radius: 8px; }
-.mc-subtype { background: #e0f2fe; color: #075985; padding: 1px 6px; border-radius: 8px; font-size: 11px; }
+.mc-subtype { background: #EAE5F5; color: #4D3F7C; padding: 1px 6px; border-radius: 8px; font-size: 11px; }
 .mc-food { display: flex; align-items: center; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
-.mc-group { font-size: 11px; background: #dcfce7; color: #166534; padding: 1px 7px; border-radius: 8px; }
-.mc-rec { font-size: 11px; background: #fef3c7; color: #b45309; padding: 1px 7px; border-radius: 8px; }
-.mc-rank { font-size: 11px; background: #fee2e2; color: #b91c1c; padding: 1px 7px; border-radius: 8px; font-weight: 600; }
+.mc-group { font-size: 11px; background: #E8F0E8; color: #3D6B3D; padding: 1px 7px; border-radius: 8px; }
+.mc-rec { font-size: 11px; background: #F5EED8; color: #8A7218; padding: 1px 7px; border-radius: 8px; }
+.mc-rank { font-size: 11px; background: #F5E0E0; color: #A02E2A; padding: 1px 7px; border-radius: 8px; font-weight: 600; }
 .mc-last { font-size: 12px; color: var(--color-text-light); margin-top: 4px; line-height: 1.4; font-style: italic; }
 .mc-actions { display: flex; flex-direction: column; gap: 4px; }
 .mc-actions button {

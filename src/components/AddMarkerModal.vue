@@ -71,7 +71,7 @@ export default {
 .coord-tip { background: var(--color-paper-2); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px; color: var(--color-text-light); margin-bottom: 16px; }
 .cat-picker { display: flex; gap: 8px; }
 .cat-picker button { flex: 1; padding: 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--color-border); background: #fff; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
-.cat-picker button.active { border-color: var(--color-primary); background: #fef3c7; color: var(--color-primary); }
+.cat-picker button.active { border-color: var(--color-primary); background: #F5EED8; color: var(--color-primary); }
 .ci { font-size: 18px; }
 .req { color: var(--color-danger); }
 </style>

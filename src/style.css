@@ -1,20 +1,22 @@
 :root {
-  --color-primary: #7c2d12;
-  --color-primary-light: #b45309;
-  --color-accent: #0d9488;
-  --color-accent-light: #14b8a6;
-  --color-gold: #d97706;
-  --color-ink: #1c1917;
-  --color-paper: #faf7f2;
-  --color-paper-2: #f5efe6;
-  --color-border: #e7dccc;
-  --color-text: #44403c;
-  --color-text-light: #78716c;
-  --color-danger: #dc2626;
-  --color-success: #16a34a;
-  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.08);
-  --shadow-md: 0 4px 12px rgba(28, 25, 23, 0.12);
-  --shadow-lg: 0 12px 32px rgba(28, 25, 23, 0.18);
+  --color-primary: #7C5D3C;
+  --color-primary-light: #9C7D52;
+  --color-accent: #5E8B5E;
+  --color-accent-light: #7D9B7D;
+  --color-gold: #C9A227;
+  --color-vermilion: #C73E3A;
+  --color-plum: #6D5F9C;
+  --color-ink: #2C3440;
+  --color-paper: #F7F4ED;
+  --color-paper-2: #EFEAE0;
+  --color-border: #DDD5C5;
+  --color-text: #4A5568;
+  --color-text-light: #7A8696;
+  --color-danger: #C73E3A;
+  --color-success: #5E8B5E;
+  --shadow-sm: 0 1px 2px rgba(44, 52, 64, 0.08);
+  --shadow-md: 0 4px 12px rgba(44, 52, 64, 0.12);
+  --shadow-lg: 0 12px 32px rgba(44, 52, 64, 0.18);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
@@ -121,9 +123,9 @@ ul { list-style: none; }
   font-size: 12px;
   font-weight: 500;
 }
-.tag-scenic { background: #fef3c7; color: #92400e; }
-.tag-food { background: #dcfce7; color: #166534; }
-.tag-visited { background: #e0f2fe; color: #075985; }
+.tag-scenic { background: #F5EED8; color: #8A7218; }
+.tag-food { background: #E8F0E8; color: #3D6B3D; }
+.tag-visited { background: #EAE5F5; color: #4D3F7C; }
 
 .empty-state {
   display: flex;

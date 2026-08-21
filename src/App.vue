@@ -274,10 +274,18 @@ export default {
     }
 
     async function saveCitywalk(data) {
-      const cw = await store.addCitywalk(data)
-      drawMode.value = false
-      drawPoints.value = []
-      if (cw) showToast(`已保存路线「${data.name}」`)
+      try {
+        const cw = await store.addCitywalk(data)
+        drawMode.value = false
+        drawPoints.value = []
+        if (cw) showToast(`已保存路线「${data.name}」`)
+        else showToast('保存失败，请重试')
+      } catch (e) {
+        console.error('saveCitywalk', e)
+        drawMode.value = false
+        drawPoints.value = []
+        showToast('保存失败，请重试')
+      }
     }
 
     function viewCitywalk(cw) {

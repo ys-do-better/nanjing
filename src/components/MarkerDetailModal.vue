@@ -99,7 +99,7 @@ export default {
 .dh-title h3 { font-size: 18px; color: var(--color-ink); line-height: 1.3; }
 .dh-tags { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
 .dh-tag { font-size: 11px; background: var(--color-paper-2); color: var(--color-text-light); padding: 1px 7px; border-radius: 8px; }
-.dh-subtype { font-size: 11px; background: #e0f2fe; color: #075985; padding: 1px 7px; border-radius: 8px; font-weight: 500; }
+.dh-subtype { font-size: 11px; background: #EAE5F5; color: #4D3F7C; padding: 1px 7px; border-radius: 8px; font-weight: 500; }
 .detail-section { margin-bottom: 16px; }
 .detail-section.recommend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--color-paper-2); padding: 12px; border-radius: var(--radius-md); margin-bottom: 16px; }
 .ds-label { font-size: 13px; font-weight: 600; color: var(--color-ink); margin-bottom: 6px; }
@@ -110,13 +110,13 @@ export default {
 .lvl-bg { color: #e7dccc; }
 .lvl-fg { position: absolute; left: 0; top: 0; color: var(--color-gold); overflow: hidden; white-space: nowrap; }
 .level-num { font-size: 13px; color: var(--color-gold); font-weight: 600; }
-.rec-info { font-size: 12px; background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 10px; }
-.rank-info { font-size: 12px; background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+.rec-info { font-size: 12px; background: #F5EED8; color: #8A7218; padding: 2px 8px; border-radius: 10px; }
+.rank-info { font-size: 12px; background: #F5E0E0; color: #A02E2A; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
 .notice-list { padding-left: 4px; }
-.notice-list li { font-size: 13px; color: #92400e; line-height: 1.7; padding-left: 18px; position: relative; }
+.notice-list li { font-size: 13px; color: #8A7218; line-height: 1.7; padding-left: 18px; position: relative; }
 .notice-list li::before { content: '⚠'; position: absolute; left: 0; font-size: 11px; }
-.detail-section.notice { background: #fffbeb; border-radius: var(--radius-md); padding: 12px; }
-.detail-section.notice .ds-label { color: #92400e; }
+.detail-section.notice { background: #F9F5E8; border-radius: var(--radius-md); padding: 12px; }
+.detail-section.notice .ds-label { color: #8A7218; }
 .mini-review { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
 .mini-review:last-child { border-bottom: none; }
 .mr-stars { color: var(--color-gold); font-size: 13px; }

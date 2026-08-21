@@ -76,8 +76,8 @@ export default {
   setup(props, { emit }) {
     const showSave = ref(false)
     const saveName = ref('')
-    const saveColor = ref('#7c2d12')
-    const colors = ['#7c2d12', '#0d9488', '#d97706', '#7c3aed', '#dc2626', '#2563eb']
+    const saveColor = ref('#7C5D3C')
+    const colors = ['#7C5D3C', '#5E8B5E', '#C9A227', '#6D5F9C', '#C73E3A', '#5C6B7A']
 
     const totalDist = computed(() => calcDist(props.drawPoints))
 
@@ -97,7 +97,7 @@ export default {
       emit('save-citywalk', { name: saveName.value.trim(), color: saveColor.value, points: [...props.drawPoints] })
       showSave.value = false
       saveName.value = ''
-      saveColor.value = '#7c2d12'
+      saveColor.value = '#7C5D3C'
     }
 
     return { showSave, saveName, saveColor, colors, totalDist, calcDist, startDraw, undoPoint, clearDraw, cancelDraw, confirmSave }

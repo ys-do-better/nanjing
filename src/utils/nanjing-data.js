@@ -27,8 +27,8 @@ export const PRESET_MARKERS = [
 ]
 
 export const CATEGORY_CONFIG = {
-  scenic: { label: '景点', icon: '🏛️', color: '#d97706', tagClass: 'tag-scenic' },
-  food: { label: '美食', icon: '🍜', color: '#16a34a', tagClass: 'tag-food' }
+  scenic: { label: '景点', icon: '🏛️', color: '#C9A227', tagClass: 'tag-scenic' },
+  food: { label: '美食', icon: '🍜', color: '#5E8B5E', tagClass: 'tag-food' }
 }
 
 export const PREFERENCE_OPTIONS = {

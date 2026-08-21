@@ -227,12 +227,17 @@ export function useStore() {
 
   async function addCitywalk(data) {
     const row = { name: data.name, color: data.color || '#7c2d12', points: data.points, created_at: Date.now() }
-    if (state.online) {
-      const { data: inserted, error } = await supabase.from('citywalks').insert(row).select().single()
-      if (error) { console.error('addCitywalk', error); return null }
-      if (!state.citywalks.some(x => x.id === inserted.id)) state.citywalks.unshift(inserted)
-      return inserted
-    }
+    try {
+      if (state.online) {
+        const { data: inserted, error } = await supabase.from('citywalks').insert(row).select().single()
+        if (!error && inserted) {
+          if (!state.citywalks.some(x => x.id === inserted.id)) state.citywalks.unshift(inserted)
+          saveStorage('citywalks', state.citywalks)
+          return inserted
+        }
+        console.warn('citywalk 远程保存失败，降级本地', error)
+      }
+    } catch (e) { console.warn('citywalk 异常，降级本地', e) }
     const cw = { id: `local_cw_${Date.now()}`, ...row }
     state.citywalks.unshift(cw)
     saveStorage('citywalks', state.citywalks)

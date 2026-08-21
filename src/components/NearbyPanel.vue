@@ -153,7 +153,7 @@ export default {
 .np-dist { color: var(--color-accent); font-weight: 600; }
 .np-subtype { background: var(--color-paper-2); padding: 1px 6px; border-radius: 8px; }
 .np-rating { color: var(--color-gold); }
-.np-rec { color: #b45309; }
+.np-rec { color: #8A7218; }
 .np-arrow { font-size: 18px; color: var(--color-text-light); flex-shrink: 0; }
 .np-footer { padding: 8px 16px; font-size: 11px; color: var(--color-text-light); border-top: 1px solid var(--color-border); text-align: center; }
 

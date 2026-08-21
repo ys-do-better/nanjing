@@ -78,7 +78,7 @@ export default {
     const groupCount = (g) => foodSpots.filter(s => s.group === g).length
     const foodRoute = (spots, title) => ({
       id: 'food_' + title, index: '🍜', title, spots,
-      color: '#16a34a', noLine: true, duration: '按需'
+      color: '#5E8B5E', noLine: true, duration: '按需'
     })
     const viewAllFood = () => emit('view', foodRoute(foodSpots, '南京美食榜单（全部）'))
     const addAllFood = () => emit('add-route', { spots: foodSpots })
@@ -97,16 +97,16 @@ export default {
 .x-btn:hover { background: var(--color-paper-2); }
 .routes-modal { max-width: 560px; }
 .routes-intro { font-size: 13px; color: var(--color-text-light); margin-bottom: 14px; line-height: 1.6; }
-.food-section { background: linear-gradient(135deg, #dcfce7, #f0fdf4); border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px; }
+.food-section { background: linear-gradient(135deg, #E8F0E8, #F0F5F0); border: 1px solid #C5D8C5; border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px; }
 .food-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.food-title { font-size: 16px; font-weight: 600; color: #166534; }
-.food-meta { font-size: 12px; color: #15803d; opacity: 0.8; }
+.food-title { font-size: 16px; font-weight: 600; color: #3D6B3D; }
+.food-meta { font-size: 12px; color: #5E8B5E; opacity: 0.8; }
 .food-actions { display: flex; gap: 8px; margin-bottom: 12px; }
 .food-actions .mini-btn { padding: 7px 12px; font-size: 13px; }
 .food-groups { display: flex; flex-wrap: wrap; gap: 6px; }
-.food-group-btn { padding: 5px 11px; border-radius: 14px; background: #fff; color: #166534; font-size: 12px; border: 1px solid #bbf7d0; transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px; }
-.food-group-btn:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
-.fg-cnt { background: rgba(22,163,74,0.15); padding: 0 5px; border-radius: 8px; font-size: 11px; }
+.food-group-btn { padding: 5px 11px; border-radius: 14px; background: #fff; color: #3D6B3D; font-size: 12px; border: 1px solid #C5D8C5; transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px; }
+.food-group-btn:hover { background: #5E8B5E; color: #fff; border-color: #5E8B5E; }
+.fg-cnt { background: rgba(94,139,94,0.15); padding: 0 5px; border-radius: 8px; font-size: 11px; }
 .food-group-btn:hover .fg-cnt { background: rgba(255,255,255,0.3); }
 .route-card { background: #fff; border: 1px solid var(--color-border); border-left: 4px solid var(--rc); border-radius: var(--radius-md); margin-bottom: 10px; overflow: hidden; transition: box-shadow 0.15s; }
 .route-card:hover { box-shadow: var(--shadow-sm); }
@@ -119,11 +119,11 @@ export default {
 .mini-btn { padding: 6px 10px; border-radius: 14px; font-size: 12px; transition: all 0.15s; white-space: nowrap; }
 .mini-btn.view { background: var(--color-paper-2); color: var(--color-primary); border: 1px solid var(--color-border); }
 .mini-btn.view:hover { background: var(--color-primary); color: #fff; }
-.mini-btn.add { background: #dcfce7; color: #166534; }
+.mini-btn.add { background: #E8F0E8; color: #3D6B3D; }
 .mini-btn.add:hover { background: var(--color-success); color: #fff; }
-.rc-note { padding: 0 12px 10px; font-size: 12px; color: #92400e; background: #fffbeb; margin: 0 8px 8px; padding: 7px 10px; border-radius: 6px; }
+.rc-note { padding: 0 12px 10px; font-size: 12px; color: #8A7218; background: #F9F5E8; margin: 0 8px 8px; padding: 7px 10px; border-radius: 6px; }
 .rc-spots { padding: 4px 12px 12px; border-top: 1px dashed var(--color-border); }
-.rc-spot { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f5efe6; }
+.rc-spot { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--color-paper-2); }
 .rc-spot:last-child { border-bottom: none; }
 .rs-num { width: 20px; height: 20px; border-radius: 50%; background: var(--rc); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .rs-icon { font-size: 15px; }

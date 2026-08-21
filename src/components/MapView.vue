@@ -72,10 +72,10 @@ export default {
       routeLayer.clearLayers()
       if (!props.route || props.route.length < 2) return
       const latlngs = props.route.map(p => [p.lat, p.lng])
-      L.polyline(latlngs, { color: '#7c2d12', weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(routeLayer)
+      L.polyline(latlngs, { color: '#7C5D3C', weight: 4, opacity: 0.75, dashArray: '8 8' }).addTo(routeLayer)
       props.route.forEach((p, i) => {
         L.circleMarker([p.lat, p.lng], {
-          radius: 8, color: '#fff', weight: 2.5, fillColor: '#d97706', fillOpacity: 1
+          radius: 8, color: '#fff', weight: 2.5, fillColor: '#C9A227', fillOpacity: 1
         }).bindTooltip(`${i + 1}. ${p.name}`, { direction: 'top' }).addTo(routeLayer)
       })
     }
@@ -84,7 +84,7 @@ export default {
       routeViewLayer.clearLayers()
       const rv = props.routeView
       if (!rv || !rv.spots?.length) return
-      const color = rv.color || '#7c2d12'
+      const color = rv.color || '#7C5D3C'
       const latlngs = rv.spots.map(s => [s.lat, s.lng])
       if (!rv.noLine && latlngs.length >= 2) {
         L.polyline(latlngs, { color, weight: 4, opacity: 0.85, dashArray: '6 8' }).addTo(routeViewLayer)
@@ -115,13 +115,13 @@ export default {
       if (!pts || pts.length === 0) return
       const latlngs = pts.map(p => [p.lat, p.lng])
       if (latlngs.length >= 2) {
-        L.polyline(latlngs, { color: '#0d9488', weight: 4, opacity: 0.8, dashArray: '6 6' }).addTo(drawLayer)
+        L.polyline(latlngs, { color: '#5E8B5E', weight: 4, opacity: 0.8, dashArray: '6 6' }).addTo(drawLayer)
       }
       pts.forEach((p, i) => {
         const isLast = i === pts.length - 1
         L.circleMarker([p.lat, p.lng], {
           radius: isLast ? 7 : 5, color: '#fff', weight: 2,
-          fillColor: isLast ? '#0d9488' : '#7c2d12', fillOpacity: 1
+          fillColor: isLast ? '#5E8B5E' : '#7C5D3C', fillOpacity: 1
         }).bindTooltip(`${i + 1}`, { direction: 'top', permanent: false }).addTo(drawLayer)
       })
     }
@@ -132,7 +132,7 @@ export default {
       props.citywalks.forEach(cw => {
         if (!cw.points || cw.points.length < 2) return
         const latlngs = cw.points.map(p => [p.lat, p.lng])
-        const color = cw.color || '#7c2d12'
+        const color = cw.color || '#7C5D3C'
         L.polyline(latlngs, { color, weight: 3, opacity: 0.7 }).addTo(citywalkLayer)
         const start = latlngs[0], end = latlngs[latlngs.length - 1]
         L.circleMarker(start, { radius: 6, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 })

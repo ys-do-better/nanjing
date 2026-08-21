@@ -6,7 +6,7 @@ export const RECOMMEND_ROUTES = [
     start: '中华门地铁站',
     duration: '半日—一日',
     note: '夜间城墙有灯光秀；南京大学生/市民白天城墙门票很优惠',
-    color: '#7c2d12',
+    color: '#7C5D3C',
     spots: [
       { name: '中华门地铁站', lat: 32.006748, lng: 118.774447, category: 'transit', tip: '下车起点' },
       { name: '大报恩寺遗址公园', lat: 32.009204, lng: 118.78301, category: 'scenic', tip: '琉璃塔遗址，重现千年地标' },
@@ -24,7 +24,7 @@ export const RECOMMEND_ROUTES = [
     start: '大行宫地铁站',
     duration: '一日',
     note: '六朝博物馆体验感很好的宝藏博物馆；江宁织造博物馆对红楼梦感兴趣强推；毗卢寺秋天银杏很美',
-    color: '#b45309',
+    color: '#9C7D52',
     spots: [
       { name: '大行宫地铁站', lat: 32.041737, lng: 118.794787, category: 'transit', tip: '下车起点' },
       { name: '总统府', lat: 32.044228, lng: 118.797398, category: 'scenic', tip: '近代史遗址，民国建筑群' },
@@ -42,7 +42,7 @@ export const RECOMMEND_ROUTES = [
     start: '明故宫地铁站',
     duration: '一日',
     note: '南京博物院需要预约，预计步行2万步',
-    color: '#0d9488',
+    color: '#5E8B5E',
     spots: [
       { name: '明故宫地铁站', lat: 32.039218, lng: 118.819746, category: 'transit', tip: '下车起点' },
       { name: '南京博物院', lat: 32.040802, lng: 118.825064, category: 'scenic', tip: '需预约，一院六馆，预计2万步' },
@@ -56,7 +56,7 @@ export const RECOMMEND_ROUTES = [
     start: '鸡鸣寺地铁站',
     duration: '半日',
     note: '鸡鸣寺1-2小时；春日赏樱胜地',
-    color: '#db2777',
+    color: '#C73E3A',
     spots: [
       { name: '鸡鸣寺地铁站', lat: 32.057266, lng: 118.798082, category: 'transit', tip: '下车起点' },
       { name: '鸡鸣寺', lat: 32.061061, lng: 118.795246, category: 'scenic', tip: '南朝四百八十寺之首，1-2小时' },
@@ -72,7 +72,7 @@ export const RECOMMEND_ROUTES = [
     start: '红山动物园地铁站',
     duration: '一日',
     note: '红山森林动物园爬山比较累；浦口火车站是《背影》原型地点',
-    color: '#15803d',
+    color: '#3D6B3D',
     spots: [
       { name: '红山动物园地铁站', lat: 32.095774, lng: 118.802053, category: 'transit', tip: '下车起点' },
       { name: '红山森林动物园', lat: 32.091808, lng: 118.802932, category: 'scenic', tip: '中国最美动物园之一，爬山较累' },
@@ -88,7 +88,7 @@ export const RECOMMEND_ROUTES = [
     start: '夫子庙地铁站',
     duration: '半日—夜游',
     note: '不推荐进夫子庙有点小贵；科举博物馆地下4-5层；白鹭洲灯会12-5月',
-    color: '#9333ea',
+    color: '#6D5F9C',
     spots: [
       { name: '夫子庙地铁站', lat: 32.023567, lng: 118.791072, category: 'transit', tip: '下车起点' },
       { name: '夫子庙商业街', lat: 32.020414, lng: 118.789464, category: 'scenic', tip: '逛即可，不推荐进夫子庙，有点小贵' },
@@ -106,7 +106,7 @@ export const RECOMMEND_ROUTES = [
     start: '莫愁湖地铁站',
     duration: '半日—日落',
     note: '南湖东路citywalk上世纪八十年代老街；鱼嘴湿地公园看日落',
-    color: '#0891b2',
+    color: '#5C8B9C',
     spots: [
       { name: '莫愁湖地铁站', lat: 32.037428, lng: 118.759568, category: 'transit', tip: '下车起点' },
       { name: '莫愁湖公园', lat: 32.03383, lng: 118.759541, category: 'scenic', tip: '胜棋楼、郁金堂' },
@@ -122,7 +122,7 @@ export const RECOMMEND_ROUTES = [
     start: '绿博园地铁站',
     duration: '半日',
     note: '绿博园荷兰园很美，春天有成片郁金香；纪念馆需预约保持肃穆',
-    color: '#475569',
+    color: '#4A5568',
     spots: [
       { name: '绿博园地铁站', lat: 32.024161, lng: 118.716735, category: 'transit', tip: '下车起点' },
       { name: '绿博园', lat: 32.019739, lng: 118.709711, category: 'scenic', tip: '荷兰园很美，春天成片郁金香' },
@@ -136,7 +136,7 @@ export const RECOMMEND_ROUTES = [
     start: '牛首山(公交/自驾)',
     duration: '半日—夜游',
     note: '金陵小城夜景很美',
-    color: '#c026d3',
+    color: '#8B4B8A',
     spots: [
       { name: '牛首山', lat: 31.903309, lng: 118.74415, category: 'scenic', tip: '佛顶宫，文化旅游区' },
       { name: '金陵小城', lat: 31.899529, lng: 118.721906, category: 'scenic', tip: '夜景很美，六朝风韵' }
@@ -149,7 +149,7 @@ export const RECOMMEND_ROUTES = [
     start: '钟山风景区等',
     duration: '按需',
     note: '钟山风景区建议租电动车；石臼湖有"天空之镜"、宫崎骏海上列车',
-    color: '#d97706',
+    color: '#C9A227',
     spots: [
       { name: '明孝陵', lat: 32.051926, lng: 118.840463, category: 'scenic', tip: '明太祖陵寝，世界遗产' },
       { name: '中山陵', lat: 32.054508, lng: 118.854097, category: 'scenic', tip: '孙中山陵寝，免费' },

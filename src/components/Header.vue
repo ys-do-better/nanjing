@@ -67,7 +67,7 @@ export default {
 }
 .icon-btn:hover { background: rgba(255,255,255,0.25); }
 .icon-btn.primary { background: var(--color-gold); }
-.icon-btn.primary:hover { background: #f59e0b; }
+.icon-btn.primary:hover { background: #D4A843; }
 .icon-btn .lbl { font-size: 13px; }
 
 @media (max-width: 768px) {
