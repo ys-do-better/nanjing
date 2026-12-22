@@ -136,6 +136,7 @@ function visibility(){
  loading=true;setTimeout(()=>{construct(next);loading=false;visibility()},12)
  }}
 function project(x,z,y=0){
+ if(planar)return [W/2+(x-view.x)*scale2D(),focusY()+(z-view.z)*scale2D()]
  let q=v3.set(x,alt(x,z)*exag+y,z).project(cam)
  return q.z<1&&q.z>-1?[(q.x+1)*W/2,(1-q.y)*H/2]:[-1e5,-1e5]
 }
@@ -199,8 +200,114 @@ $('right').querySelectorAll('.stack .icon').forEach(a=>a.classList.remove('glass
 $('filterMore').innerHTML=icon('settings')+'<span>图层与高度</span><span>›</span>'
 $('scenes').innerHTML=views.map(([name,,,,,,path],i)=>'<button data-v="'+i+'"><svg viewBox="0 0 48 29"><path d="'+path+'"/></svg>'+name+'</button>').join('')
 Object.keys(dists).forEach(d=>$('areas').add(new Option(d,d)))
-let panel='',timer,seq=0,slot=1,tipTimer,animUntil=0,last=0,prevSearch='',panelPts=[],hexSize=.55,mesh=null,flat=false,flightClock=0
+let panel='',timer,seq=0,slot=1,tipTimer,animUntil=0,last=0,prevSearch='',panelPts=[],hexSize=.55,mesh=null,flightClock=0
 const box=$('box'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+// Keep the analytical map in the same kilometre plane as the city model.
+let planar=!R||location.hash==='#2d'
+let orbitPose={angle:view.angle,pitch:view.pitch}
+const sheet=document.createElement('canvas')
+sheet.id='plan'
+sheet.className='screen'
+map.after(sheet)
+let paperCache=[],paperKey=''
+const mapChoice=document.createElement('div')
+mapChoice.id='mapChoice'
+mapChoice.className='glass'
+mapChoice.innerHTML='<button id="planMode" title="二维景食地图">2D</button><button id="modelMode" title="三维城市沙盘">3D</button>'
+$('right').prepend(mapChoice)
+$('tools').insertAdjacentHTML('afterbegin','<button class="glass caps" id="walkMap" title="打开原版金陵漫游 · 联网">金陵漫游 ↗</button>')
+const original=document.createElement('dialog')
+original.id='originalMap'
+original.innerHTML='<header><button id="backPlan">← 返回景食地图</button><span>原版金陵漫游 · 独立路线与标记</span><a href="https://ys-do-better.github.io/nanjing/" target="_blank" rel="noopener">新窗口打开 ↗</a></header><div id="waitingMap">正在连接原版地图…</div><iframe title="金陵漫游原版二维地图" allowfullscreen></iframe>'
+document.body.append(original)
+$('walkMap').onclick=()=>{
+ stop()
+ original.showModal()
+ const frame=original.querySelector('iframe')
+ if(!frame.hasAttribute('src')){
+   const timer=setTimeout(()=>{$('waitingMap').textContent='原版底图需要联网。可在新窗口重试，或返回离线景食地图。'},10000)
+   frame.onload=()=>{clearTimeout(timer);$('waitingMap').hidden=true}
+   frame.src='https://ys-do-better.github.io/nanjing/'
+ }
+}
+$('backPlan').onclick=()=>original.close()
+original.onkeydown=e=>e.stopPropagation()
+function syncMode(){
+ document.body.classList.toggle('hasPlan',planar)
+ sheet.hidden=!planar
+ $('modelMode').disabled=!R
+ $('modelMode').setAttribute('aria-pressed',!planar)
+ $('planMode').setAttribute('aria-pressed',planar)
+ $('switch').querySelector('[data-mode=poi]').innerHTML=icon('map')+(planar?'景食地图':'城市沙盘')
+ if(panel==='layers')settings()
+ $('hover').hidden=true
+ dirty=1
+}
+function setPlan(value){
+ if(value===planar||(!value&&!R))return
+ stop()
+ if(flight){Object.assign(view,flight.to);flight=null}
+ if(value)orbitPose={pitch:view.pitch,angle:view.angle}
+ else Object.assign(view,orbitPose)
+ planar=value
+ $('hint').hidden=true
+ if(['','#2d','#3d'].includes(location.hash)){
+   try{history.replaceState(null,'',value?'#2d':'#3d')}catch{}
+ }
+ syncMode()
+}
+$('planMode').onclick=()=>setPlan(true)
+$('modelMode').onclick=()=>setPlan(false)
+window.addEventListener('hashchange',()=>{
+ if(['#2d','#3d'].includes(location.hash))setPlan(location.hash==='#2d')
+})
+syncMode()
+function scale2D(){return H/(2*Math.tan(37*PI/360)*view.dist)}
+function focusY(){return H*(mobile&&panel==='detail'?.379:.5)}
+function paperTile(texture,limit){
+ const img=texture.image,o=document.createElement('canvas')
+ o.width=Math.min(limit,img.width)
+ o.height=Math.round(o.width*img.height/img.width)
+ const c=o.getContext('2d')
+ c.drawImage(img,0,0,o.width,o.height)
+ const pixels=c.getImageData(0,0,o.width,o.height),d=pixels.data
+ for(let i=0;i<d.length;i+=4){
+   const shade=(d[i]-118)*.19
+   const river=water?clamp((d[i+1]-30)/160,0,1):0
+   const street=road?d[i+2]/255:0
+   const park=clamp((145-d[i+3])/95,0,1)
+   const block=clamp((d[i+3]-160)/95,0,1)
+   const base=shade-block*12
+   d[i]=mix(mix(248+base-42*park,151,river),255,street)
+   d[i+1]=mix(mix(244+base-14*park,205,river),253,street)
+   d[i+2]=mix(mix(232+base-25*park,216,river),248,street)
+   d[i+3]=255
+ }
+ c.putImageData(pixels,0,0)
+ return o
+}
+function drawPlan(){
+ const key=road+'-'+water
+ if(key!==paperKey){
+   paperCache=[paperTile(U.allMap.value,1536),paperTile(U.coreMap.value,mobile?2048:3072)]
+   paperKey=key
+ }
+ if(sheet.width!==overlay.width||sheet.height!==overlay.height){
+   sheet.width=overlay.width;sheet.height=overlay.height
+ }
+ const c=sheet.getContext('2d'),r=scale2D()
+ c.setTransform(dpr,0,0,dpr,0,0)
+ c.fillStyle='#f4f0e6';c.fillRect(0,0,W,H)
+ c.translate(W/2-view.x*r,focusY()-view.z*r)
+ c.drawImage(paperCache[0],-60*r,-80*r,120*r,180*r)
+ c.drawImage(paperCache[1],-16*r,-16*r,32*r,32*r)
+ $('north').style.transform='none'
+}
+function planarHex(g,x,y,r){
+ const vertices=Array.from({length:7},(_,k)=>[x+r*Math.cos(k*PI/3),y+r*Math.sin(k*PI/3)])
+ path(vertices,'#fffdf5',1.2,g.fill2D)
+}
+
 function tip(t,d=3400){clearTimeout(tipTimer);$('hint').textContent=t;$('hint').hidden=false;tipTimer=setTimeout(()=>$('hint').hidden=true,d)}
 function close(){box.hidden=true;panel='';hover=null;$('hover').hidden=true;dirty=1}
 function panelHTML(id,t,body){
@@ -233,7 +340,7 @@ function settings(){
  box.querySelectorAll('input[data-layer]').forEach(el=>el.onchange=()=>{let c=el.checked;switch(el.dataset.layer){case'build':build=c;break;case'unknown':unknown=c;break;case'water':water=c;break;case'road':road=c;break;case'border':border=c;break;case'labels':annotations=c;break;case'strict':strict=c;break}update()})
  $('factor').oninput=e=>{exag=+e.target.value;$('ratio').textContent=exag+'×';if(mode==='hex')makeHex();dirty=1}
 }
-function info(){panelHTML('info','金陵四景　 /　南京专题','<h2>如何读这张图</h2><p>拖动平移，滚轮缩放。右键或按住 Shift 拖动可旋转和改变俯角。双指缩放、转动或同向上下滑动。双击空白处放大，按 Esc 收起面板。</p><h3>397 个文旅样本</h3><p>195 个景点代表点，202 家去重门店，含 7 个街区参考点。来自高德、点评与携程，核查于 2026 年 12 月。计数随筛选变化，不代表南京全部商户或客流。坐标统一至近似 WGS84，按南京局部平面投影展示。</p><p>沙盘按屏幕距离合并密集点，点击可展开。资源集聚以固定六边形统计样本。景食关联围绕选中地点显示异类样本，连线表示直线邻近，不表示步行可达。</p><h3>地形、水系与建筑</h3><p>Copernicus GLO-30 地表模型经平滑去峰，仍包含地物。OSM 江苏快照提供水面、河线和桥梁，河线宽度示意。道路及建筑来自 Overture Maps 2026-12-16.0。场景选取主城及样本附近的 99,862 个轮廓，随视距加载。其中 10,095 个有高度字段，1,970 个按每层 3.2 米估算，87,797 个用地表与局部低值差近似。灯光、窗格与配色为视觉设计。</p><p>三维作品　闫石　·　课堂展示版</p><details><summary>数据署名与许可</summary>'+$('license').innerHTML+'</details>')}
+function info(){panelHTML('info','金陵四景　 /　南京专题','<h2>如何读这张图</h2><p>右侧 2D 和 3D 切换共享地点与筛选。二维图中空心橙点为街区参考店。金陵漫游打开原版联网地图，路线和标记独立。拖动平移，滚轮缩放。右键或按住 Shift 拖动可旋转和改变俯角。双指缩放、转动或同向上下滑动。双击空白处放大，按 Esc 收起面板。</p><h3>397 个文旅样本</h3><p>195 个景点代表点，202 家去重门店，含 7 个街区参考点。来自高德、点评与携程，核查于 2026 年 12 月。计数随筛选变化，不代表南京全部商户或客流。坐标统一至近似 WGS84，按南京局部平面投影展示。</p><p>沙盘按屏幕距离合并密集点，点击可展开。资源集聚以固定六边形统计样本。景食关联围绕选中地点显示异类样本，连线表示直线邻近，不表示步行可达。</p><h3>地形、水系与建筑</h3><p>Copernicus GLO-30 地表模型经平滑去峰，仍包含地物。OSM 江苏快照提供水面、河线和桥梁，河线宽度示意。道路及建筑来自 Overture Maps 2026-12-16.0。场景选取主城及样本附近的 99,862 个轮廓，随视距加载。其中 10,095 个有高度字段，1,970 个按每层 3.2 米估算，87,797 个用地表与局部低值差近似。灯光、窗格与配色为视觉设计。</p><p>三维作品　闫石　·　课堂展示版</p><details><summary>数据署名与许可</summary>'+$('license').innerHTML+'</details>')}
 function setScene(i,manual=true){
  $('hint').hidden=true;if(manual)stop();slot=i;close();selected=null;zone='';$('areas').value='';mode='poi';let [,x,z,dist,angle,pitch]=views[i]
  if(i===0){dist=Math.max(316,147*H/W);z=mobile?1:18;pitch=1.565}
@@ -272,7 +379,7 @@ $('switch').onclick=e=>{
  stop();close();mode=k
  if(k==='pair'){
   places=food=true;update();if(!points.length){zone='';update()}range=1;choose(selected||points.find(p=>p.i==='P010')||points[0]);tip('点击景点或门店，切换周边关联')
- }else{selected=null;update();if(k==='hex'){if(view.pitch<.84)go({pitch:.88,dist:Math.max(9,view.dist)});tip('点选六边形，查看格内样本')}}
+ }else{selected=null;update();if(k==='hex'){if(planar||view.pitch<.84)go({pitch:.88,dist:Math.max(9,view.dist)});if(!mobile)tip('点选六边形，查看格内样本')}}
 }
 $('scenes').onclick=e=>{let b=e.target.closest('button');if(b)setScene(+b.dataset.v)}
 $('playP').onclick=()=>{places=!places;if(!places)food=true;update()}
@@ -323,7 +430,7 @@ function makeHex(){
   let a=Math.sqrt(g.arr.length/max),q=clamp((a-.12)*3.41,0,2.999),j=Math.floor(q)
   let colors=[[.065,.52,.68],[.28,.875,.77],[1,.76,.42],[1,.36,.16]]
   let rgb=colors[j].map((r,i)=>mix(r,colors[j+1][i],q-j)),n=v.length/3
-  g.h=.14+1.65*a;g.y=alt(g.x,g.z)*exag+g.h
+  g.fill2D='rgb('+rgb.map(v=>Math.round(v*255)).join(',')+')';g.h=.14+1.65*a;g.y=alt(g.x,g.z)*exag+g.h
   for(let k=0;k<6;k++){
    let x=g.x+s*.91*Math.cos(PI*k/3),z=g.z+s*.91*Math.sin(PI*k/3)
    v.push(x,-.12,z,x,g.y,z);col.push(...rgb.map(c=>c*.26),...rgb.map(c=>c*.84))
@@ -350,10 +457,10 @@ function pointAt(p){return project(...p.p,clamp(view.dist*.012,.026,.145))}
 function overlayDraw(){
  compare.hidden=!(slot===0&&mode==='poi'&&!panelOpen()&&W>=1050&&H>=615&&view.dist>112);hits=[];C.clearRect(0,0,W,H)
  let far=view.dist>56,pad=mobile?11:19
- if(border||zone||far){
+ if(border||zone||far||planar&&view.dist>20){
   for(let [d,polys]of Object.entries(dists))for(let poly of polys){
    let active=d===zone
-   path(poly.map(p=>project(...p,.006)),active?'#ffdd95':night?'#95d9d688':'#19404aa1',active?2:.7,active?'#ffde870c':null)
+   path(poly.map(p=>project(...p,.006)),active?(planar?'#994322':'#ffdd95'):planar?'#786e5c91':night?'#95d9d688':'#19404aa1',active?2:.7,active?'#ffde870c':null)
   }
  }
  const ratio=H/(2*Math.tan(37*PI/360)*view.dist)
@@ -377,21 +484,22 @@ function overlayDraw(){
    let [x,y]=project(g.x,g.z,g.h)
    if(!avail(x,y))continue
    let rad=clamp(ratio*.48,7,55)
-   if(!R||rad<10)dot(x,y,6,g.arr.length>=5?'#ffae63':'#56e6cf')
-   if((rad>=13||g.arr.length>=6)&&(!R||rad<10||hexUnder(x,y)===g)&&!hits.some(a=>Math.abs(a.x-x)<21&&Math.abs(a.y-y)<15))lit(x,y,13,'#fff',true)(g.arr.length)
+   if(planar&&ratio*.5>=6){planarHex(g,x,y,ratio*hexSize*.94);if(ratio*.5>12)lit(x,y,13,'#fff',true)(g.arr.length)}
+   else if(!R||planar||rad<10)dot(x,y,6,g.arr.length>=5?'#ffae63':'#56e6cf')
+   if(!planar&&(rad>=13||g.arr.length>=6)&&(!R||rad<10||hexUnder(x,y)===g)&&!hits.some(a=>Math.abs(a.x-x)<21&&Math.abs(a.y-y)<15))lit(x,y,13,'#fff',true)(g.arr.length)
    hits.push({x,y,rad,arr:g.arr,label:g.arr.length+' 条样本 · 点击查看'})
   }return
  }
- const col=p=>isF(p)?'#ffb069':'#81f3eb'
+ const col=p=>planar?(isF(p)?'#bf542b':'#116e72'):isF(p)?'#ffb069':'#81f3eb'
  let related=selected?nearby(range):[],pairs=new Set(related),lim=selected&&mode==='pair'
  if(selected){
   let [x,y]=pointAt(selected)
   let ring=Array.from({length:85},(_,i)=>project(selected.p[0]+range*Math.cos(i*PI/42),selected.p[1]+range*Math.sin(i*PI/42),.011))
-  C.setLineDash([5,4]);path(ring,'#ffe0a0c9',1.6,'#57dbda12');C.setLineDash([])
+  C.setLineDash([5,4]);path(ring,planar?'#17615e':'#ffe0a0c9',1.6,'#57dbda12');C.setLineDash([])
   for(let p of related){
    let [a,b]=pointAt(p)
    C.beginPath();C.moveTo(x,y);C.quadraticCurveTo((a+x)/2,Math.min(y,b)-Math.hypot(x-a,y-b)*.27,a,b)
-   C.strokeStyle='#05203290';C.lineWidth=4;C.stroke()
+   C.strokeStyle=planar?'#fff9edcc':'#05203290';C.lineWidth=4;C.stroke()
    C.strokeStyle=col(p);C.globalAlpha=.92;C.lineWidth=2;C.stroke();C.globalAlpha=1
   }
  }
@@ -417,8 +525,8 @@ function overlayDraw(){
    hits.push({...g,rad:rad+5,label:(n-m)+' 个景点 · '+m+' 家门店'})
   }else{
    let p=arr[0],b=project(...p.p)
-   path([b,[x,y]],c+'cc',1.25);dot(x,y,7,'#042231bb');C.save();C.shadowColor=c;C.shadowBlur=9
-   if(isF(p))dot(x,y,4.2,c);else{C.translate(x,y);C.rotate(.785);C.fillStyle=c;C.fillRect(-3.9,-3.9,7.8,7.8)}
+   path([b,[x,y]],c+'cc',1.25);dot(x,y,7,planar?'#fffefa':'#042231bb');C.save();C.shadowColor=c;C.shadowBlur=planar?0:9
+   if(planar&&p.low){dot(x,y,5.3,c);dot(x,y,3,'white')}else if(isF(p))dot(x,y,4.2,c);else{C.translate(x,y);C.rotate(.785);C.fillStyle=c;C.fillRect(-3.9,-3.9,7.8,7.8)}
    C.restore();hits.push({...g,rad:12,label:p.n})
   }
  }
@@ -437,7 +545,7 @@ function overlayDraw(){
   labelBlocks.push([x,y,w]);limit--
  }
  if(selected){
-  let [x,y]=pointAt(selected);dot(x,y,17,'#ffe4a33f');dot(x,y,10,'#ffc36d');dot(x,y,5,'#fff3d0')
+  let [x,y]=pointAt(selected);if(planar)dot(x,y,13,'#14414a');dot(x,y,17,'#ffe4a33f');dot(x,y,10,'#ffc36d');dot(x,y,5,'#fff3d0')
   tag(x,y,selected,true);hits.push({x,y,rad:16,arr:[selected],label:selected.n})
  }
  if(annotations){
@@ -455,7 +563,15 @@ function hexUnder(x,y){
  return h?clusters[Math.floor(h.faceIndex/16)]:null
 }
 function lookup(x,y){
- if(mode==='hex'&&R&&mesh){
+ if(planar&&mode==='hex'&&scale2D()*.5>=6){
+  const r=scale2D()*hexSize*.94
+  const g=clusters.find(g=>{
+   const [u,v]=project(g.x,g.z),dx=Math.abs(u-x),dy=Math.abs(v-y)
+   return dy<=r*Math.sqrt(3)/2&&dx+dy/Math.sqrt(3)<=r
+  })
+  return g?{arr:g.arr,label:g.arr.length+' 条样本 · 点击查看'}:null
+ }
+ if(mode==='hex'&&R&&!planar&&mesh){
   let g=hexUnder(x,y)
   if(g)return {arr:g.arr,label:g.arr.length+' 条样本 · 点击查看'}
   if(view.dist<45)return null
@@ -482,7 +598,11 @@ overlay.onpointermove=e=>{
  pointers.set(e.pointerId,{x,y});let a=finger(),dx=a[0]-origin[0],dy=a[1]-origin[1]
  if(!drag&&Math.hypot(dx,dy)<3)return
  drag=true
- if(pointers.size>1){view.dist=clamp(view.dist*origin[2]/Math.max(1,a[2]),.95,450);view.angle+=origin[3]-a[3];view.pitch=clamp(view.pitch+dy*.006,.31,1.566)}
+ if(pointers.size>1){
+  view.dist=clamp(view.dist*origin[2]/Math.max(1,a[2]),.95,450)
+  if(planar){view.x-=dx/scale2D();view.z-=dy/scale2D()}
+  else{view.angle+=origin[3]-a[3];view.pitch=clamp(view.pitch+dy*.006,.31,1.566)}
+ }
  else if(e.buttons===2||e.shiftKey){view.angle-=dx*.006;view.pitch=clamp(view.pitch+dy*.006,.31,1.566)}
  else{let r=view.dist*.67/H,s=Math.sin(view.angle),c=Math.cos(view.angle);dy/=Math.sin(view.pitch);view.x=clamp(view.x-r*(c*dx+s*dy),-49,49);view.z=clamp(view.z-r*(c*dy-s*dx),-61,85)}
  origin=a;dirty=1
@@ -497,34 +617,27 @@ overlay.onpointerup=e=>{
 overlay.onpointercancel=()=>{pointers.clear();drag=false}
 overlay.ondblclick=e=>{if(!lookup(e.clientX,e.clientY))go({dist:view.dist*.58})}
 overlay.onwheel=e=>{e.preventDefault();stop();flight=null;let old=view.dist;view.dist=clamp(old*Math.exp(clamp(e.deltaY,-160,160)*.0016),.95,450)
- let dx=(e.clientX-W/2)*(old-view.dist)*.67/H,dy=(e.clientY-H/2)*(old-view.dist)*.67/(H*Math.sin(view.pitch)),c=Math.cos(view.angle),s=Math.sin(view.angle)
+ let dx=(e.clientX-W/2)*(old-view.dist)*.67/H,dy=(e.clientY-(planar?focusY():H/2))*(old-view.dist)*.67/(H*Math.sin(view.pitch)),c=Math.cos(view.angle),s=Math.sin(view.angle)
  view.x=clamp(view.x+c*dx+s*dy,-49,49);view.z=clamp(view.z+c*dy-s*dx,-61,85);dirty=1}
-window.onkeydown=e=>{if(e.key==='Escape'){stop();if(!$('temple').hidden)$('leave').click();else{close();selected=null;dirty=1}}if(e.target.tagName==='INPUT')return
+window.onkeydown=e=>{if(original.open)return;if(e.key==='Escape'){stop();if(!$('temple').hidden)$('leave').click();else{close();selected=null;dirty=1}}if(e.target.tagName==='INPUT')return
  if(e.key==='/'){e.preventDefault();search()}
  if(e.key==='+'||e.key==='=')$('plus').click();if(e.key==='-')$('minus').click()
- if(e.key==='ArrowLeft'||e.key==='ArrowRight')go({angle:view.angle+(e.key==='ArrowLeft'?.35:-.35)})
+ if(!planar&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))go({angle:view.angle+(e.key==='ArrowLeft'?.35:-.35)})
 }
 function texture(url){return new Promise((resolve,reject)=>new T.TextureLoader().load(url,t=>{t.flipY=false;t.anisotropy=2;resolve(t)},undefined,reject))}
-let altmaps=[]
-function flatMap(t){
- let o=document.createElement('canvas');o.width=1280;o.height=Math.round(1280*t.image.height/t.image.width);let c=o.getContext('2d');c.drawImage(t.image,0,0,o.width,o.height);let image=c.getImageData(0,0,o.width,o.height),d=image.data
- for(let i=0;i<d.length;i+=4){let [r,g,b,a]=[d[i],d[i+1],d[i+2],d[i+3]],f=(r-113)*.42+(a-145)*.23
- d[i]=21+b*.67+f;d[i+1]=53+g*.25+b*.46+f;d[i+2]=66+g*.36+b*.15+f;d[i+3]=255}
- c.putImageData(image,0,0);return o
-}
 async function start(){
  resize();window.addEventListener('resize',resize)
  const [a,b]=await Promise.all(TILES.map(texture))
  U.allMap.value=a;U.coreMap.value=b
  if(R){initLand();construct=collect();scene.background=new T.Color(0x143440)}
- else{altmaps=[a,b].map(flatMap);tip('WebGL 不可用，已切换至俯视图',7000);$('filterMore').disabled=true;for(let k of ['day','orbit','tilt'])$(k).disabled=true}
+ else tip('当前设备使用二维地图',5000)
  update();stop();ready=true;dirty=1;loop()
  $('start').style.opacity='0';setTimeout(()=>$('start').hidden=true,450)
- if(R)tip(mobile?'单指平移 · 双指缩放与旋转':'拖动平移　·　右键旋转　·　滚轮缩放　·　点选查看',4500)
+ if(R&&!planar)tip(mobile?'单指平移 · 双指缩放与旋转':'拖动平移　·　右键旋转　·　滚轮缩放　·　点选查看',4500)
 }
 function loop(t=0){
  requestAnimationFrame(loop)
- if(document.hidden||!$('temple').hidden)return
+ if(document.hidden||original.open||!$('temple').hidden)return
  let dt=Math.min(60,t-last);last=t
  if(flight){
   let {v,to,t:start,ms,rise}=flight,u=clamp((t-start)/ms,0,1),s=u*u*(3-2*u)
@@ -534,16 +647,17 @@ function loop(t=0){
   dirty=1
  }else if(rotate||auto){view.angle+=dt*(auto?.000053:.000117);dirty=1}
  if(white!==+!night){white=clamp(white+(night?-1:1)*dt*.002,0,1);U.sun.value=white;dirty=1}
- if(!dirty&&(!R||t-flightClock<175||reduce||!water||view.dist>48))return
+ if(!dirty&&(planar||!R||t-flightClock<175||reduce||!water||view.dist>48))return
  let changed=dirty;dirty=0;flightClock=t
- if(!R){view.pitch=PI*.5-.000001;view.angle=0;exag=0}
+ if(planar){
+   view.pitch=PI/2
+   view.angle=0
+   drawPlan()
+   overlayDraw()
+   return
+ }
  setup()
  if(R){visibility();U.tm.value=t*.001;scene.background.setRGB(.08+.79*white,.19+.712*white,.24+.62*white,T.SRGBColorSpace);R.render(scene,cam)}
- else{
-  if(!flat){let b=document.createElement('canvas');b.id='alt';b.className='screen';map.after(b);flat=b}
-  flat.width=W;flat.height=H;let q=flat.getContext('2d'),r=H/(view.dist*.66919)
-  q.translate(W/2-view.x*r,H/2-view.z*r);q.drawImage(altmaps[0],-60*r,-80*r,120*r,180*r);q.drawImage(altmaps[1],-16*r,-16*r,32*r,32*r)
- }
  if(changed)overlayDraw()
 }
 start().catch(e=>{$('loading').textContent='场景加载失败，请检查网络后刷新';console.error(e)})
