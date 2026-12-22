@@ -203,7 +203,7 @@ Object.keys(dists).forEach(d=>$('areas').add(new Option(d,d)))
 let panel='',timer,seq=0,slot=1,tipTimer,animUntil=0,last=0,prevSearch='',panelPts=[],hexSize=.55,mesh=null,flightClock=0
 const box=$('box'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
 // Keep the analytical map in the same kilometre plane as the city model.
-let planar=!R||location.hash==='#2d'
+let planar=!R||location.hash==='#analysis'
 let orbitPose={angle:view.angle,pitch:view.pitch}
 const sheet=document.createElement('canvas')
 sheet.id='plan'
@@ -213,24 +213,39 @@ let paperCache=[],paperKey=''
 const mapChoice=document.createElement('div')
 mapChoice.id='mapChoice'
 mapChoice.className='glass'
-mapChoice.innerHTML='<button id="planMode" title="二维景食地图">2D</button><button id="modelMode" title="三维城市沙盘">3D</button>'
+mapChoice.innerHTML='<button id="planMode" title="高德地图 · 景点与路线导览">2D</button><button id="modelMode" title="三维城市沙盘">3D</button>'
 $('right').prepend(mapChoice)
-$('tools').insertAdjacentHTML('afterbegin','<button class="glass caps" id="walkMap" title="打开原版金陵漫游 · 联网">金陵漫游 ↗</button>')
+$('tools').insertAdjacentHTML('afterbegin','<button class="glass caps" id="walkMap" title="打开原版金陵漫游 · 联网">高德导览</button>')
 const original=document.createElement('dialog')
 original.id='originalMap'
-original.innerHTML='<header><button id="backPlan">← 返回景食地图</button><span>原版金陵漫游 · 独立路线与标记</span><a href="https://ys-do-better.github.io/nanjing/" target="_blank" rel="noopener">新窗口打开 ↗</a></header><div id="waitingMap">正在连接原版地图…</div><iframe title="金陵漫游原版二维地图" allowfullscreen></iframe>'
+original.innerHTML='<header><button id="backModel">← 返回 3D</button><span>金陵漫游 · 高德地图与景点路线导览</span><button id="guideRoutes" disabled>景点与路线</button><button id="backPlan">离线分析</button><a href="https://ys-do-better.github.io/nanjing/" target="_blank" rel="noopener">新窗 ↗</a></header><div id="waitingMap">正在连接原版地图…</div><iframe title="金陵漫游原版二维地图" allowfullscreen></iframe>'
 document.body.append(original)
-$('walkMap').onclick=()=>{
+function navigateMap(hash){
+ if(location.hash!==hash)try{history.replaceState(null,'',hash)}catch{}
+}
+function openGuide(){
+ if(original.open)return
+ navigateMap('#2d')
+ $('backModel').hidden=!R
  stop()
  original.showModal()
  const frame=original.querySelector('iframe')
  if(!frame.hasAttribute('src')){
    const timer=setTimeout(()=>{$('waitingMap').textContent='原版底图需要联网。可在新窗口重试，或返回离线景食地图。'},10000)
-   frame.onload=()=>{clearTimeout(timer);$('waitingMap').hidden=true}
-   frame.src='https://ys-do-better.github.io/nanjing/'
+   frame.onload=()=>{$('guideRoutes').disabled=false;clearTimeout(timer);$('waitingMap').hidden=true}
+   frame.src='https://ys-do-better.github.io/nanjing/#guide'
  }
 }
-$('backPlan').onclick=()=>original.close()
+$('guideRoutes').onclick=()=>original.querySelector('iframe').contentWindow.postMessage('jinling:routes','https://ys-do-better.github.io')
+function returnToMap(flat){
+ original.close()
+ setPlan(flat)
+ navigateMap(flat?'#analysis':'#3d')
+}
+$('backPlan').onclick=()=>returnToMap(true)
+$('backModel').onclick=()=>returnToMap(false)
+original.oncancel=e=>{e.preventDefault();returnToMap(planar)}
+$('walkMap').onclick=openGuide
 original.onkeydown=e=>e.stopPropagation()
 function syncMode(){
  document.body.classList.toggle('hasPlan',planar)
@@ -251,17 +266,16 @@ function setPlan(value){
  else Object.assign(view,orbitPose)
  planar=value
  $('hint').hidden=true
- if(['','#2d','#3d'].includes(location.hash)){
-   try{history.replaceState(null,'',value?'#2d':'#3d')}catch{}
- }
  syncMode()
 }
-$('planMode').onclick=()=>setPlan(true)
-$('modelMode').onclick=()=>setPlan(false)
+$('planMode').onclick=openGuide
+$('modelMode').onclick=()=>returnToMap(false)
 window.addEventListener('hashchange',()=>{
- if(['#2d','#3d'].includes(location.hash))setPlan(location.hash==='#2d')
+ if(location.hash==='#2d')openGuide()
+ else if(['','#3d','#analysis'].includes(location.hash))returnToMap(!R||location.hash==='#analysis')
 })
 syncMode()
+if(location.hash==='#2d')queueMicrotask(openGuide)
 function scale2D(){return H/(2*Math.tan(37*PI/360)*view.dist)}
 function focusY(){return H*(mobile&&panel==='detail'?.379:.5)}
 function paperTile(texture,limit){
@@ -340,7 +354,7 @@ function settings(){
  box.querySelectorAll('input[data-layer]').forEach(el=>el.onchange=()=>{let c=el.checked;switch(el.dataset.layer){case'build':build=c;break;case'unknown':unknown=c;break;case'water':water=c;break;case'road':road=c;break;case'border':border=c;break;case'labels':annotations=c;break;case'strict':strict=c;break}update()})
  $('factor').oninput=e=>{exag=+e.target.value;$('ratio').textContent=exag+'×';if(mode==='hex')makeHex();dirty=1}
 }
-function info(){panelHTML('info','金陵四景　 /　南京专题','<h2>如何读这张图</h2><p>右侧 2D 和 3D 切换共享地点与筛选。二维图中空心橙点为街区参考店。金陵漫游打开原版联网地图，路线和标记独立。拖动平移，滚轮缩放。右键或按住 Shift 拖动可旋转和改变俯角。双指缩放、转动或同向上下滑动。双击空白处放大，按 Esc 收起面板。</p><h3>397 个文旅样本</h3><p>195 个景点代表点，202 家去重门店，含 7 个街区参考点。来自高德、点评与携程，核查于 2026 年 12 月。计数随筛选变化，不代表南京全部商户或客流。坐标统一至近似 WGS84，按南京局部平面投影展示。</p><p>沙盘按屏幕距离合并密集点，点击可展开。资源集聚以固定六边形统计样本。景食关联围绕选中地点显示异类样本，连线表示直线邻近，不表示步行可达。</p><h3>地形、水系与建筑</h3><p>Copernicus GLO-30 地表模型经平滑去峰，仍包含地物。OSM 江苏快照提供水面、河线和桥梁，河线宽度示意。道路及建筑来自 Overture Maps 2026-12-16.0。场景选取主城及样本附近的 99,862 个轮廓，随视距加载。其中 10,095 个有高度字段，1,970 个按每层 3.2 米估算，87,797 个用地表与局部低值差近似。灯光、窗格与配色为视觉设计。</p><p>三维作品　闫石　·　课堂展示版</p><details><summary>数据署名与许可</summary>'+$('license').innerHTML+'</details>')}
+function info(){panelHTML('info','金陵四景　 /　南京专题','<h2>如何读这张图</h2><p>点 2D 进入高德地图，查看景点和推荐路线，需联网。顶部可返回 3D 或切到离线分析。离线分析与三维沙盘共享筛选和选点，空心橙点为街区参考店。拖动平移，滚轮缩放。右键或按住 Shift 拖动可旋转和改变俯角。双指缩放、转动或同向上下滑动。双击空白处放大，按 Esc 收起面板。</p><h3>397 个文旅样本</h3><p>195 个景点代表点，202 家去重门店，含 7 个街区参考点。来自高德、点评与携程，核查于 2026 年 12 月。计数随筛选变化，不代表南京全部商户或客流。坐标统一至近似 WGS84，按南京局部平面投影展示。</p><p>沙盘按屏幕距离合并密集点，点击可展开。资源集聚以固定六边形统计样本。景食关联围绕选中地点显示异类样本，连线表示直线邻近，不表示步行可达。</p><h3>地形、水系与建筑</h3><p>Copernicus GLO-30 地表模型经平滑去峰，仍包含地物。OSM 江苏快照提供水面、河线和桥梁，河线宽度示意。道路及建筑来自 Overture Maps 2026-12-16.0。场景选取主城及样本附近的 99,862 个轮廓，随视距加载。其中 10,095 个有高度字段，1,970 个按每层 3.2 米估算，87,797 个用地表与局部低值差近似。灯光、窗格与配色为视觉设计。</p><p>三维作品　闫石　·　课堂展示版</p><details><summary>数据署名与许可</summary>'+$('license').innerHTML+'</details>')}
 function setScene(i,manual=true){
  $('hint').hidden=true;if(manual)stop();slot=i;close();selected=null;zone='';$('areas').value='';mode='poi';let [,x,z,dist,angle,pitch]=views[i]
  if(i===0){dist=Math.max(316,147*H/W);z=mobile?1:18;pitch=1.565}

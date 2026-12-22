@@ -12,5 +12,13 @@
   </head>
   <body>
     <div id="app"></div>
+  <script>
+    if (parent !== window && location.hash === '#guide') {
+      window.addEventListener('message', event => {
+        if (event.source !== parent || event.data !== 'jinling:routes') return
+        if (!document.querySelector('.routes-mask')) document.querySelector('button[title="推荐路线"]')?.click()
+      })
+    }
+    </script>
   </body>
 </html>
