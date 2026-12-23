@@ -462,11 +462,11 @@ function choose(p){
  go({x:p.p[0],z:p.p[1],pitch:.76,dist:(mobile?5.7:4.3)*Math.max(.74,range),angle:view.angle},930)
 }
 function settings(){
- panelHTML('layers','图层与高度','<h2>山水与街巷</h2>'+[['build','建筑轮廓',build],['unknown','显示地表差值估高建筑',unknown],['water','水系',water],['road','路网',road],['border','区县边界',border],['labels','地标文字',annotations],['strict','排除街区参考点',strict]].map(([k,t,v])=>'<label>'+t+'<input type="checkbox" data-layer="'+k+'" '+(v?'checked':'')+'></label>').join('')+'<label>纵向倍率 <span id="ratio">'+exag+'×</span><input type="range" min="1" max="5" step=".1" id="factor" value="'+exag+'"></label><p>1× 还原等比地形和建筑。默认地形放大 3.4 倍，建筑约 2.85 倍。远景自动隐藏建筑体块。原始高度与按层估算建筑在关闭地表估高后保留。</p>')
+ panelHTML('layers','图层与高度','<h2>山水与街巷</h2>'+[['build','建筑轮廓',build],['unknown','显示地表差值估高建筑',unknown],['water','水系',water],['road','路网',road],['border','区县边界',border],['labels','地名与地标文字',annotations],['strict','排除街区参考点',strict]].map(([k,t,v])=>'<label>'+t+'<input type="checkbox" data-layer="'+k+'" '+(v?'checked':'')+'></label>').join('')+'<label>纵向倍率 <span id="ratio">'+exag+'×</span><input type="range" min="1" max="5" step=".1" id="factor" value="'+exag+'"></label><p>1× 还原等比地形和建筑。默认地形放大 3.4 倍，建筑约 2.85 倍。远景自动隐藏建筑体块。原始高度与按层估算建筑在关闭地表估高后保留。</p>')
  box.querySelectorAll('input[data-layer]').forEach(el=>el.onchange=()=>{let c=el.checked;switch(el.dataset.layer){case'build':build=c;break;case'unknown':unknown=c;break;case'water':water=c;break;case'road':road=c;break;case'border':border=c;break;case'labels':annotations=c;break;case'strict':strict=c;break}update()})
  $('factor').oninput=e=>{exag=+e.target.value;$('ratio').textContent=exag+'×';if(mode==='hex')makeHex();dirty=1}
 }
-function info(){panelHTML('info','金陵四景　 /　南京专题','<h2>如何读这张图</h2><p>右侧 2D 和 3D 切换共享地点与筛选。二维图中空心橙点为街区参考店。联网时使用高德底图，断网或关闭道路、水系时使用本地底图。景点与路线提供原版导览。拖动平移，滚轮缩放。右键或按住 Shift 拖动可旋转和改变俯角。双指缩放、转动或同向上下滑动。双击空白处放大，按 Esc 收起面板。</p><h3>397 个文旅样本</h3><p>195 个景点代表点，202 家去重门店，含 7 个街区参考点。来自高德、点评与携程，核查于 2026 年 12 月。计数随筛选变化，不代表南京全部商户或客流。坐标统一至近似 WGS84，按南京局部平面投影展示。</p><p>沙盘按屏幕距离合并密集点，点击可展开。资源集聚以固定六边形统计样本。景食关联围绕选中地点显示异类样本，连线表示直线邻近，不表示步行可达。</p><h3>地形、水系与建筑</h3><p>Copernicus GLO-30 地表模型经平滑去峰，仍包含地物。OSM 江苏快照提供水面、河线和桥梁，河线宽度示意。道路及建筑来自 Overture Maps 2026-12-16.0。场景选取主城及样本附近的 99,862 个轮廓，随视距加载。其中 10,095 个有高度字段，1,970 个按每层 3.2 米估算，87,797 个用地表与局部低值差近似。灯光、窗格与配色为视觉设计。</p><p>三维作品　闫石　·　课堂展示版</p><details><summary>数据署名与许可</summary>'+$('license').innerHTML+'</details>')}
+function info(){panelHTML('info','金陵四景　 /　南京专题','<h2>如何读这张图</h2><p>三维远景显示行政区，拉近显示街区及地标。点击当前样本的地名可查看详情。在图层中可关闭地名。右侧 2D 和 3D 切换共享地点与筛选。二维图中空心橙点为街区参考店。联网时使用高德底图，断网或关闭道路、水系时使用本地底图。景点与路线提供原版导览。拖动平移，滚轮缩放。右键或按住 Shift 拖动可旋转和改变俯角。双指缩放、转动或同向上下滑动。双击空白处放大，按 Esc 收起面板。</p><h3>397 个文旅样本</h3><p>195 个景点代表点，202 家去重门店，含 7 个街区参考点。来自高德、点评与携程，核查于 2026 年 12 月。计数随筛选变化，不代表南京全部商户或客流。坐标统一至近似 WGS84，按南京局部平面投影展示。</p><p>沙盘按屏幕距离合并密集点，点击可展开。资源集聚以固定六边形统计样本。景食关联围绕选中地点显示异类样本，连线表示直线邻近，不表示步行可达。</p><h3>地形、水系与建筑</h3><p>Copernicus GLO-30 地表模型经平滑去峰，仍包含地物。OSM 江苏快照提供水面、河线和桥梁，河线宽度示意。道路及建筑来自 Overture Maps 2026-12-16.0。场景选取主城及样本附近的 99,862 个轮廓，随视距加载。其中 10,095 个有高度字段，1,970 个按每层 3.2 米估算，87,797 个用地表与局部低值差近似。灯光、窗格与配色为视觉设计。</p><p>三维作品　闫石　·　课堂展示版</p><details><summary>数据署名与许可</summary>'+$('license').innerHTML+'</details>')}
 function setScene(i,manual=true){
  $('hint').hidden=true;if(manual)stop();slot=i;close();selected=null;zone='';$('areas').value='';mode='poi';let [,x,z,dist,angle,pitch]=views[i]
  if(i===0){dist=Math.max(316,147*H/W);z=mobile?1:18;pitch=1.565}
@@ -580,7 +580,77 @@ function lit(x,y,s,c,back=false){
 }
 function panelOpen(){return !box.hidden}
 function pointAt(p){return project(...p.p,clamp(view.dist*.012,.026,.145))}
+// Local kilometre coordinates. District anchors are interior points from city.json polygons.
+const districtAnchors={"玄武区": [2.8, -2.8], "秦淮区": [3.4, 3.6], "建邺区": [-7.8, 4.4], "鼓楼区": [-2.6, -3.4], "浦口区": [-24.2, 2.6], "栖霞区": [4.0, -14.2], "雨花台区": [-13.2, 12.2], "江宁区": [-1.2, 26.2], "六合区": [7.2, -36.4], "溧水区": [23.6, 51.4], "高淳区": [10.0, 79.8]}
+const namedSites={
+ P020:'新街口',P011:'玄武湖',P007:'夫子庙',P086:'紫金山',P125:'鼓楼',P010:'大报恩寺',P046:'莫愁湖',P034:'南京长江大桥',P009:'中山陵',P025:'阅江楼',P012:'总统府',P024:'老门东',P006:'南京博物院',P005:'红山森林动物园',P037:'雨花台',P148:'江心洲',P004:'牛首山',P001:'栖霞山',P118:'百家湖',P066:'燕子矶',P091:'高淳老街',P122:'金牛湖',P140:'无想水镇',P109:'鱼嘴湿地',P055:'珍珠泉',P153:'幕府山',P181:'南京欢乐谷',P084:'中山码头',
+ P041:'南京大学',P015:'鸡鸣寺',P036:'明故宫',P002:'明孝陵',P042:'灵谷寺',P048:'紫金山天文台',P092:'清凉山',P028:'中华门',P093:'熙南里',P038:'南京1912街',P152:'长江路',P049:'白鹭洲公园',P070:'乌衣巷',P019:'朝天宫',P134:'武定门',P089:'石象路',P033:'陵园路',P026:'音乐台',P144:'小西湖',P022:'瞻园',P027:'德基艺术博物馆',P151:'南京图书馆',P014:'六朝博物馆',P044:'台城',P185:'小桃园',P188:'绣球公园',P187:'乌龙潭公园',P047:'南京城墙博物馆'
+}
+const geoKeys=Object.keys(namedSites)
+let nameTargets=[]
+function drawNames(blocks){
+ if(planar||!annotations)return
+ const far=view.dist>53,hex=mode==='hex'
+ const avoid=['filters','tools','right','switch','scenes','box','compare','legend','hint','scale','fly'].map(id=>$(id)).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height)
+ let quota=far?11:(mobile?7:Math.min(14,Math.floor(W/85)))*(selected ? .5 : 1)
+ const put=(name,pos,type,id)=>{
+  if(quota<=0||!pos)return
+  const area=type===0,waterName=type===2
+  const [x,y]=project(...pos,area?0:.022)
+  if(x<5||x>W-5||y<30||y>H-25)return
+  const size=(mobile?12:14)+(area?2:type===1?1:0)
+  const hw=(name.length*size+16)/2
+  const offsets=area?[[0,0],[0,-22],[0,22],[0,-42],[0,42]]:[[0,-34],[0,32],[hw+18,-17],[-hw-18,-17],[hw+18,20],[-hw-18,20],[0,-54],[0,52]]
+  if(area||type===1||waterName){
+   const side=x<W/2?-1:1
+   for(const radius of (area?[72,108,148,192]:[59,78])){
+    for(const dir of [side,-side])for(const shift of [0,-36,36,-60,60]){
+     offsets.push([dir*radius,shift])
+    }
+   }
+  }
+  for(const [dx,dy] of offsets){
+   const a=Math.round(x+dx),b=Math.round(y+dy)
+   if(a<hw+5||a>W-hw-5||b<(mobile?68:53)||b>H-42)continue
+   if(avoid.some(r=>a+hw>r.left-3&&a-hw<r.right+3&&b+15>r.top&&b-15<r.bottom))continue
+   if(blocks.some(([u,v,w])=>Math.abs(a-u)<hw+w/2+8&&Math.abs(b-v)<30))continue
+   if(hits.some(h=>Math.abs(h.x-a)<hw+Math.min(h.rad,hex?16:18)&&Math.abs(h.y-b)<12+Math.min(h.rad,hex?16:18)))continue
+   const ink=waterName?'#a2ecfa':area?'#ffe6ac':type===1?'#ffe4ac':'#f5fbfc'
+   C.save()
+   if(dx||dy){
+    const cover=hits.find(g=>Math.hypot(x-g.x,y-g.y)<g.rad+2)
+    const angle=Math.atan2(dy,dx)
+    const start=cover?[cover.x+Math.cos(angle)*cover.rad,cover.y+Math.sin(angle)*cover.rad]:[x,y]
+    const edge=a-Math.sign(dx)*(hw-5)
+    path([start,[edge,b]],'#0a2435ce',2.8)
+    path([start,[edge,b]],ink+'bc',1)
+    dot(...start,3.4,'#092933');dot(...start,1.9,ink)
+   }
+   C.beginPath();C.roundRect(a-hw,b-12,hw*2,24,6)
+   C.fillStyle=area?'#0a243ace':'#071f31d9';C.fill()
+   C.strokeStyle=ink+'55';C.lineWidth=.85;C.stroke()
+   lit(a,b,size,ink)(name);C.restore()
+   blocks.push([a,b,hw*2]);quota--
+   if(id&&!hex&&points.includes(byId[id]))nameTargets.push({x:a,y:b,hw,arr:[byId[id]],label:byId[id].n})
+   return
+  }
+ }
+ if(far||border||zone){
+  for(const n of [zone,'高淳区','溧水区','六合区','浦口区','江宁区','栖霞区','雨花台区','建邺区','玄武区','秦淮区','鼓楼区'].filter((n,i,a)=>n&&a.indexOf(n)===i))put(n,districtAnchors[n],0)
+ }
+ if(view.dist<105){
+  const keys=geoKeys.slice(0,view.dist>25?27:geoKeys.length)
+  for(const id of keys){
+   if(!byId[id]||id===selected?.i||Math.hypot(byId[id].p[0]-view.x,byId[id].p[1]-view.z)>view.dist*1.45)continue
+   const wet=['P011','P046','P118','P122'].includes(id)
+   if(wet&&!water)continue
+   put(namedSites[id],byId[id].p,wet?2:geoKeys.indexOf(id)<12?1:3,id)
+  }
+ }
+}
+
 function overlayDraw(){
+ nameTargets=[]
  compare.hidden=!(slot===0&&mode==='poi'&&!panelOpen()&&W>=1050&&H>=615&&view.dist>112);hits=[];C.clearRect(0,0,W,H)
  let far=view.dist>56,pad=mobile?11:19
  if(border||zone||far||planar&&view.dist>20){
@@ -614,7 +684,7 @@ function overlayDraw(){
    else if(!R||planar||rad<10)dot(x,y,6,g.arr.length>=5?'#ffae63':'#56e6cf')
    if(!planar&&(rad>=13||g.arr.length>=6)&&(!R||rad<10||hexUnder(x,y)===g)&&!hits.some(a=>Math.abs(a.x-x)<21&&Math.abs(a.y-y)<15))lit(x,y,13,'#fff',true)(g.arr.length)
    hits.push({x,y,rad,arr:g.arr,label:g.arr.length+' 条样本 · 点击查看'})
-  }return
+  }drawNames([]);return
  }
  const col=p=>planar?(isF(p)?'#bf542b':'#116e72'):isF(p)?'#ffb069':'#81f3eb'
  let related=selected?nearby(range):[],pairs=new Set(related),lim=selected&&mode==='pair'
@@ -674,9 +744,12 @@ function overlayDraw(){
   let [x,y]=pointAt(selected);if(planar)dot(x,y,13,'#14414a');dot(x,y,17,'#ffe4a33f');dot(x,y,10,'#ffc36d');dot(x,y,5,'#fff3d0')
   tag(x,y,selected,true);hits.push({x,y,rad:16,arr:[selected],label:selected.n})
  }
+ drawNames(labelBlocks)
+ if(!planar&&!selected)limit=Math.min(limit,Math.max(0,(mobile?7:15)-labelBlocks.length))
  if(annotations){
   const ids=[...priority,...hits.filter(g=>g.arr.length===1).map(g=>g.arr[0].i)]
   for(let k of new Set(ids)){
+   if(!planar&&namedSites[k])continue
    let it=hits.find(g=>g.arr.some(p=>p.i===k))
    if(it&&k!==selected?.i&&(!selected||pairs.has(byId[k]))&&(it.arr.length===1||priority.includes(k))&&(priority.includes(k)||view.dist<7))tag(it.x,it.y,byId[k])
   }
@@ -703,6 +776,7 @@ function lookup(x,y){
   if(g)return {arr:g.arr,label:g.arr.length+' 条样本 · 点击查看'}
   if(view.dist<45)return null
  }
+ if(!planar&&annotations){const t=nameTargets.find(o=>Math.abs(o.x-x)<o.hw&&Math.abs(o.y-y)<12);if(t)return t}
  let pick=null,best=1e6;for(let g of hits){let d=Math.hypot(x-g.x,y-g.y);if(d<g.rad&&d<best){best=d;pick=g}}return pick}
 function openGroup(g){
  if(g.arr.length===1)return choose(g.arr[0])
