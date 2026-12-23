@@ -265,7 +265,7 @@ function drawStreets(c,r){
 }
 window.addEventListener('online',()=>{streets.clear();dirty=1})
 function guidePanel(id=-1,k=-1){
- stop();routeIndex=id;station=k
+ stop();if(mode!=="poi"||selected){mode="poi";selected=null;update()}routeIndex=id;station=k
  const route=guideData[id]
  const row=(i,label,sub)=>'<button class="item" data-guide="'+i+'"><span class="name">'+esc(label)+'</span><small>'+esc(sub)+'</small></button>'
  panelHTML('guide','金陵漫游 · 景点与路线',route?
