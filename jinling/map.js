@@ -203,7 +203,7 @@ Object.keys(dists).forEach(d=>$('areas').add(new Option(d,d)))
 let panel='',timer,seq=0,slot=1,tipTimer,animUntil=0,last=0,prevSearch='',panelPts=[],hexSize=.55,mesh=null,flightClock=0
 const box=$('box'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
 // Keep the analytical map in the same kilometre plane as the city model.
-let planar=!R||location.hash==='#analysis'
+let planar=!R||location.hash==='#2d'
 let orbitPose={angle:view.angle,pitch:view.pitch}
 const sheet=document.createElement('canvas')
 sheet.id='plan'
@@ -213,41 +213,91 @@ let paperCache=[],paperKey=''
 const mapChoice=document.createElement('div')
 mapChoice.id='mapChoice'
 mapChoice.className='glass'
-mapChoice.innerHTML='<button id="planMode" title="高德地图 · 景点与路线导览">2D</button><button id="modelMode" title="三维城市沙盘">3D</button>'
+mapChoice.innerHTML='<button id="planMode" title="二维景食地图">2D</button><button id="modelMode" title="三维城市沙盘">3D</button>'
 $('right').prepend(mapChoice)
-$('tools').insertAdjacentHTML('afterbegin','<button class="glass caps" id="walkMap" title="打开原版金陵漫游 · 联网">高德导览</button>')
-const original=document.createElement('dialog')
-original.id='originalMap'
-original.innerHTML='<header><button id="backModel">← 返回 3D</button><span>金陵漫游 · 高德地图与景点路线导览</span><button id="guideRoutes" disabled>景点与路线</button><button id="backPlan">离线分析</button><a href="https://ys-do-better.github.io/nanjing/" target="_blank" rel="noopener">新窗 ↗</a></header><div id="waitingMap">正在连接原版地图…</div><iframe title="金陵漫游原版二维地图" allowfullscreen></iframe>'
-document.body.append(original)
-function navigateMap(hash){
- if(location.hash!==hash)try{history.replaceState(null,'',hash)}catch{}
-}
-function openGuide(){
- if(original.open)return
- navigateMap('#2d')
- $('backModel').hidden=!R
- stop()
- original.showModal()
- const frame=original.querySelector('iframe')
- if(!frame.hasAttribute('src')){
-   const timer=setTimeout(()=>{$('waitingMap').textContent='原版底图需要联网。可在新窗口重试，或返回离线景食地图。'},10000)
-   frame.onload=()=>{$('guideRoutes').disabled=false;clearTimeout(timer);$('waitingMap').hidden=true}
-   frame.src='https://ys-do-better.github.io/nanjing/#guide'
+$('tools').insertAdjacentHTML('afterbegin','<button class="glass caps" id="walkMap" title="原版游线与补充景点">景点与路线</button>')
+// Original Jinling guide coordinates are GCJ-02. Interpolate the local offset
+// from paired WGS84 and GCJ-02 coordinates in the research sample.
+const guideData=[{"title":"中华门 · 大报恩寺 · 老门东","spots":[{"name":"中华门地铁站","lat":32.006748,"lng":118.774447,"tip":"下车起点"},{"name":"大报恩寺遗址公园","lat":32.009204,"lng":118.78301,"tip":"琉璃塔遗址，重现千年地标"},{"name":"秦淮河外环游船","lat":32.0128,"lng":118.78182,"tip":"水上观金陵，桨声灯影"},{"name":"中华门城墙","lat":32.0128,"lng":118.781821,"tip":"现存最大瓮城，夜间灯光秀"},{"name":"城墙博物馆","lat":32.012551,"lng":118.783016,"tip":"了解明城墙营建史"},{"name":"先锋书店(老门东店)","lat":32.011452,"lng":118.785259,"tip":"文艺打卡"},{"name":"老门东","lat":32.011604,"lng":118.787645,"tip":"金陵传统民居聚集地，美食非遗"}]},{"title":"大行宫 · 总统府 · 六朝博物馆","spots":[{"name":"大行宫地铁站","lat":32.041737,"lng":118.794787,"tip":"下车起点"},{"name":"总统府","lat":32.044228,"lng":118.797398,"tip":"近代史遗址，民国建筑群"},{"name":"1912街区","lat":32.044777,"lng":118.795778,"tip":"民国风情休闲街区"},{"name":"六朝博物馆","lat":32.04284,"lng":118.799124,"tip":"宝藏博物馆，体验感很好"},{"name":"江宁织造博物馆","lat":32.042136,"lng":118.794071,"tip":"红楼梦爱好者强推"},{"name":"毗卢寺","lat":32.042875,"lng":118.803341,"tip":"求事业，秋天银杏叶很美"},{"name":"科巷美食街","lat":32.039046,"lng":118.79637,"tip":"本地人美食街，性价比高"}]},{"title":"明故宫 · 南博 · 新街口","spots":[{"name":"明故宫地铁站","lat":32.039218,"lng":118.819746,"tip":"下车起点"},{"name":"南京博物院","lat":32.040802,"lng":118.825064,"tip":"需预约，一院六馆，预计2万步"},{"name":"新街口","lat":32.0415,"lng":118.788055,"tip":"晚饭+逛街，中华第一商圈"}]},{"title":"鸡鸣寺 · 玄武湖 · 颐和路","spots":[{"name":"鸡鸣寺地铁站","lat":32.057266,"lng":118.798082,"tip":"下车起点"},{"name":"鸡鸣寺","lat":32.061061,"lng":118.795246,"tip":"南朝四百八十寺之首，1-2小时"},{"name":"明城墙(台城段)","lat":32.061269,"lng":118.803085,"tip":"登城望玄武湖"},{"name":"玄武湖游船","lat":32.065487,"lng":118.810685,"tip":"五洲风光"},{"name":"颐和路","lat":32.063603,"lng":118.767072,"tip":"民国公馆区，梧桐漫步"}]},{"title":"红山动物园 · 长江轮渡 · 浦口火车站","spots":[{"name":"红山动物园地铁站","lat":32.095774,"lng":118.802053,"tip":"下车起点"},{"name":"红山森林动物园","lat":32.091808,"lng":118.802932,"tip":"中国最美动物园之一，爬山较累"},{"name":"中山码头","lat":32.087671,"lng":118.733456,"tip":"乘坐长江轮渡，2元过江"},{"name":"浦口火车站","lat":32.09675,"lng":118.72012,"tip":"《背影》原型地点，民国风情"},{"name":"南京长江大桥","lat":32.116067,"lng":118.738835,"tip":"步行上桥观长江"}]},{"title":"夫子庙 · 科举博物馆 · 白鹭洲灯会","spots":[{"name":"夫子庙地铁站","lat":32.023567,"lng":118.791072,"tip":"下车起点"},{"name":"夫子庙商业街","lat":32.020414,"lng":118.789464,"tip":"逛即可，不推荐进夫子庙，有点小贵"},{"name":"科举博物馆(江南贡院)","lat":32.020795,"lng":118.790669,"tip":"地下4-5层，沉浸式体验"},{"name":"瞻园","lat":32.021034,"lng":118.785163,"tip":"金陵名园，类似苏州园林"},{"name":"愚园(胡家花园)","lat":32.015967,"lng":118.773568,"tip":"小众园林"},{"name":"南京万象天地","lat":32.021543,"lng":118.779988,"tip":"河西新商业地标"},{"name":"白鹭洲公园","lat":32.017888,"lng":118.79513,"tip":"灯会(12-5月)，秦淮夜景"}]},{"title":"莫愁湖 · 南湖东路 · 鱼嘴湿地日落","spots":[{"name":"莫愁湖地铁站","lat":32.037428,"lng":118.759568,"tip":"下车起点"},{"name":"莫愁湖公园","lat":32.03383,"lng":118.759541,"tip":"胜棋楼、郁金堂"},{"name":"南湖东路","lat":32.027664,"lng":118.75698,"tip":"citywalk，八十年代老街+美食"},{"name":"河西CBD有轨列车","lat":32.00502,"lng":118.72868,"tip":"体验河西有轨电车"},{"name":"鱼嘴湿地公园","lat":31.974255,"lng":118.666004,"tip":"长江日落绝佳地"}]},{"title":"绿博园 · 遇难同胞纪念馆","spots":[{"name":"绿博园地铁站","lat":32.024161,"lng":118.716735,"tip":"下车起点"},{"name":"绿博园","lat":32.019739,"lng":118.709711,"tip":"荷兰园很美，春天成片郁金香"},{"name":"侵华日军南京大屠杀遇难同胞纪念馆","lat":32.035217,"lng":118.742372,"tip":"需预约，保持肃穆"}]},{"title":"牛首山 · 金陵小城","spots":[{"name":"牛首山","lat":31.903309,"lng":118.74415,"tip":"佛顶宫，文化旅游区"},{"name":"金陵小城","lat":31.899529,"lng":118.721906,"tip":"夜景很美，六朝风韵"}]},{"title":"其他推荐景点","spots":[{"name":"明孝陵","lat":32.051926,"lng":118.840463,"tip":"明太祖陵寝，世界遗产"},{"name":"中山陵","lat":32.054508,"lng":118.854097,"tip":"孙中山陵寝，免费"},{"name":"美龄宫","lat":32.045458,"lng":118.846557,"tip":"宋美龄旧居，空中俯瞰似项链"},{"name":"音乐台","lat":32.055096,"lng":118.855382,"tip":"中山陵旁，白鸽飞舞"},{"name":"梧桐大道","lat":32.04605,"lng":118.841586,"tip":"陵园路梧桐隧道，拍照圣地"},{"name":"中山植物园","lat":32.0554,"lng":118.831762,"tip":"最好租一个电动车"},{"name":"紫金山日出","lat":32.070427,"lng":118.853276,"tip":"头陀岭看日出"},{"name":"银杏湖乐园","lat":31.803904,"lng":118.714608,"tip":"主题乐园"},{"name":"石臼湖","lat":31.46746,"lng":118.882541,"tip":"天空之镜、宫崎骏海上列车"}]}]
+
+const offsets=pts.filter(p=>+p.g?.[0]>118&&+p.g[0]<120&&Math.abs(p.g[0]-p.lng)<.012&&Math.abs(p.g[1]-p.lat)<.01)
+function shiftAt(lon,lat){
+ let a=0,b=0,t=0
+ for(const p of offsets){
+  const w=1/(1e-7+((p.lng-lon)*.85)**2+(p.lat-lat)**2)**2
+  a+=(p.g[0]-p.lng)*w;b+=(p.g[1]-p.lat)*w;t+=w
  }
+ return t?[a/t,b/t]:[.0051,-.00215]
 }
-$('guideRoutes').onclick=()=>original.querySelector('iframe').contentWindow.postMessage('jinling:routes','https://ys-do-better.github.io')
-function returnToMap(flat){
- original.close()
- setPlan(flat)
- navigateMap(flat?'#analysis':'#3d')
+function guideXY(p){
+ const [dx,dy]=shiftAt(p.lng-.0051,p.lat+.00215)
+ return [(p.lng-dx-118.78)*94.36,(32.04-p.lat+dy)*111.1]
 }
-$('backPlan').onclick=()=>returnToMap(true)
-$('backModel').onclick=()=>returnToMap(false)
-original.oncancel=e=>{e.preventDefault();returnToMap(planar)}
-$('walkMap').onclick=openGuide
-original.onkeydown=e=>e.stopPropagation()
+const streets=new Map()
+let routeIndex=-1,station=-1
+function drawStreets(c,r){
+ if(!road||!water)return false
+ const lon=118.78+view.x/94.36,lat=32.04-view.z/111.1
+ const [dx,dy]=shiftAt(lon,lat),L=(lat+dy)*PI/180
+ const level=clamp(Math.round(Math.log2(r*94.36*360/256)),3,18)
+ const n=2**level,sx=r*94.36*360/n,sy=r*111.1*360*Math.cos(L)/n
+ const x0=(lon+dx+180)*n/360-W/2/sx,y0=(1-Math.asinh(Math.tan(L))/PI)*n/2-focusY()/sy
+ let count=0
+ c.setTransform(dpr,0,0,dpr,0,0)
+ c.imageSmoothingQuality='high'
+ for(let i=Math.floor(x0);i<x0+W/sx;i++)for(let j=Math.floor(y0);j<y0+H/sy;j++){
+  const key=level+'/'+i+'/'+j
+  let tile=streets.get(key)
+  if(!tile&&!flight&&navigator.onLine){
+   tile=new Image()
+   tile.onload=()=>{if(planar)dirty=1}
+   tile.onerror=()=>setTimeout(()=>streets.delete(key),25000)
+   tile.src='https://webrd0'+(1+(i+j)%4)+'.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x='+i+'&y='+j+'&z='+level
+   streets.set(key,tile)
+   if(streets.size>220)streets.delete(streets.keys().next().value)
+  }
+  if(tile?.naturalWidth){
+   const x=(i-x0)*sx,y=(j-y0)*sy
+   c.drawImage(tile,x,y,sx+.55,sy+.55);count++
+  }
+ }
+ return count>0
+}
+window.addEventListener('online',()=>{streets.clear();dirty=1})
+function guidePanel(id=-1,k=-1){
+ stop();routeIndex=id;station=k
+ const route=guideData[id]
+ const row=(i,label,sub)=>'<button class="item" data-guide="'+i+'"><span class="name">'+esc(label)+'</span><small>'+esc(sub)+'</small></button>'
+ panelHTML('guide','金陵漫游 · 景点与路线',route?
+ '<button class="action" id="guideAll">← 全部路线</button><h2>'+esc(route.title)+'</h2><p>'+(id===9?'独立景点，点击定位':'按站点顺序连线，仅示意游览顺序')+'</p>'+route.spots.map((p,i)=>row(i,(i+1)+'　'+p.name,i===k?'当前':'定位')+(i===k?'<p>'+esc(p.tip||'')+'</p>':'')).join(''):
+ '<h2>九条金陵游线</h2><p>原版导览 · 不计入统计样本</p>'+guideData.map((v,i)=>row(i,v.title,v.spots.length+' 处')).join(''))
+ if(route){
+  $('guideAll').onclick=()=>guidePanel()
+  const a=(k<0?route.spots:[route.spots[k]]).map(guideXY),xs=a.map(p=>p[0]),ys=a.map(p=>p[1])
+  const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys)
+  const dist=Math.max(2.4,2.4*h,2.1*w*H/Math.max(240,W-(mobile?0:560)))
+  go({x:Math.min(...xs)+w/2+(mobile?0:55)*.67*dist/H,z:Math.min(...ys)+h/2+(mobile?.18:0)*.67*dist,dist})
+ }
+ box.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.guide
+  if(route){guidePanel(id,i);box.querySelector('[data-guide="'+i+'"]').scrollIntoView({block:'nearest'})}
+  else guidePanel(i)
+ })
+}
+function routeInk(){
+ if(!planar||panel!=='guide'||routeIndex<0)return
+ const a=guideData[routeIndex].spots.map(p=>project(...guideXY(p)))
+ C.save()
+ if(routeIndex!==9){path(a,'white',6);path(a,'#91482e',3)}
+ C.textAlign='center';C.textBaseline='middle';C.font='bold 12px sans-serif'
+ a.forEach(([x,y],i)=>{dot(x,y,12,'white');dot(x,y,10,i===station?'#167576':'#91482e');C.fillStyle='#fff';C.fillText(i+1,x,y)})
+ C.restore()
+}
+$('walkMap').onclick=()=>guidePanel()
+$('scale').insertAdjacentHTML('beforeend','<span id="mapSource"></span>')
 function syncMode(){
+ $('mapSource').hidden=!planar
+ if(!planar&&panel==='guide')close()
  document.body.classList.toggle('hasPlan',planar)
  sheet.hidden=!planar
  $('modelMode').disabled=!R
@@ -266,16 +316,17 @@ function setPlan(value){
  else Object.assign(view,orbitPose)
  planar=value
  $('hint').hidden=true
+ if(['','#2d','#3d'].includes(location.hash)){
+   try{history.replaceState(null,'',value?'#2d':'#3d')}catch{}
+ }
  syncMode()
 }
-$('planMode').onclick=openGuide
-$('modelMode').onclick=()=>returnToMap(false)
+$('planMode').onclick=()=>setPlan(true)
+$('modelMode').onclick=()=>setPlan(false)
 window.addEventListener('hashchange',()=>{
- if(location.hash==='#2d')openGuide()
- else if(['','#3d','#analysis'].includes(location.hash))returnToMap(!R||location.hash==='#analysis')
+ if(['#2d','#3d'].includes(location.hash))setPlan(location.hash==='#2d')
 })
 syncMode()
-if(location.hash==='#2d')queueMicrotask(openGuide)
 function scale2D(){return H/(2*Math.tan(37*PI/360)*view.dist)}
 function focusY(){return H*(mobile&&panel==='detail'?.379:.5)}
 function paperTile(texture,limit){
@@ -315,6 +366,7 @@ function drawPlan(){
  c.translate(W/2-view.x*r,focusY()-view.z*r)
  c.drawImage(paperCache[0],-60*r,-80*r,120*r,180*r)
  c.drawImage(paperCache[1],-16*r,-16*r,32*r,32*r)
+ $('mapSource').textContent=drawStreets(c,r)?'高德地图':'本地底图'
  $('north').style.transform='none'
 }
 function planarHex(g,x,y,r){
@@ -354,7 +406,7 @@ function settings(){
  box.querySelectorAll('input[data-layer]').forEach(el=>el.onchange=()=>{let c=el.checked;switch(el.dataset.layer){case'build':build=c;break;case'unknown':unknown=c;break;case'water':water=c;break;case'road':road=c;break;case'border':border=c;break;case'labels':annotations=c;break;case'strict':strict=c;break}update()})
  $('factor').oninput=e=>{exag=+e.target.value;$('ratio').textContent=exag+'×';if(mode==='hex')makeHex();dirty=1}
 }
-function info(){panelHTML('info','金陵四景　 /　南京专题','<h2>如何读这张图</h2><p>点 2D 进入高德地图，查看景点和推荐路线，需联网。顶部可返回 3D 或切到离线分析。离线分析与三维沙盘共享筛选和选点，空心橙点为街区参考店。拖动平移，滚轮缩放。右键或按住 Shift 拖动可旋转和改变俯角。双指缩放、转动或同向上下滑动。双击空白处放大，按 Esc 收起面板。</p><h3>397 个文旅样本</h3><p>195 个景点代表点，202 家去重门店，含 7 个街区参考点。来自高德、点评与携程，核查于 2026 年 12 月。计数随筛选变化，不代表南京全部商户或客流。坐标统一至近似 WGS84，按南京局部平面投影展示。</p><p>沙盘按屏幕距离合并密集点，点击可展开。资源集聚以固定六边形统计样本。景食关联围绕选中地点显示异类样本，连线表示直线邻近，不表示步行可达。</p><h3>地形、水系与建筑</h3><p>Copernicus GLO-30 地表模型经平滑去峰，仍包含地物。OSM 江苏快照提供水面、河线和桥梁，河线宽度示意。道路及建筑来自 Overture Maps 2026-12-16.0。场景选取主城及样本附近的 99,862 个轮廓，随视距加载。其中 10,095 个有高度字段，1,970 个按每层 3.2 米估算，87,797 个用地表与局部低值差近似。灯光、窗格与配色为视觉设计。</p><p>三维作品　闫石　·　课堂展示版</p><details><summary>数据署名与许可</summary>'+$('license').innerHTML+'</details>')}
+function info(){panelHTML('info','金陵四景　 /　南京专题','<h2>如何读这张图</h2><p>右侧 2D 和 3D 切换共享地点与筛选。二维图中空心橙点为街区参考店。联网时使用高德底图，断网或关闭道路、水系时使用本地底图。景点与路线提供原版导览。拖动平移，滚轮缩放。右键或按住 Shift 拖动可旋转和改变俯角。双指缩放、转动或同向上下滑动。双击空白处放大，按 Esc 收起面板。</p><h3>397 个文旅样本</h3><p>195 个景点代表点，202 家去重门店，含 7 个街区参考点。来自高德、点评与携程，核查于 2026 年 12 月。计数随筛选变化，不代表南京全部商户或客流。坐标统一至近似 WGS84，按南京局部平面投影展示。</p><p>沙盘按屏幕距离合并密集点，点击可展开。资源集聚以固定六边形统计样本。景食关联围绕选中地点显示异类样本，连线表示直线邻近，不表示步行可达。</p><h3>地形、水系与建筑</h3><p>Copernicus GLO-30 地表模型经平滑去峰，仍包含地物。OSM 江苏快照提供水面、河线和桥梁，河线宽度示意。道路及建筑来自 Overture Maps 2026-12-16.0。场景选取主城及样本附近的 99,862 个轮廓，随视距加载。其中 10,095 个有高度字段，1,970 个按每层 3.2 米估算，87,797 个用地表与局部低值差近似。灯光、窗格与配色为视觉设计。</p><p>三维作品　闫石　·　课堂展示版</p><details><summary>数据署名与许可</summary>'+$('license').innerHTML+'</details>')}
 function setScene(i,manual=true){
  $('hint').hidden=true;if(manual)stop();slot=i;close();selected=null;zone='';$('areas').value='';mode='poi';let [,x,z,dist,angle,pitch]=views[i]
  if(i===0){dist=Math.max(316,147*H/W);z=mobile?1:18;pitch=1.565}
@@ -569,6 +621,7 @@ function overlayDraw(){
    if(it&&k!==selected?.i&&(!selected||pairs.has(byId[k]))&&(it.arr.length===1||priority.includes(k))&&(priority.includes(k)||view.dist<7))tag(it.x,it.y,byId[k])
   }
  }
+ routeInk()
  if(!points.length)lit(W/2,H/2,17,'#fff',true)('该筛选条件下暂无样本')
 }
 function hexUnder(x,y){
@@ -633,7 +686,7 @@ overlay.ondblclick=e=>{if(!lookup(e.clientX,e.clientY))go({dist:view.dist*.58})}
 overlay.onwheel=e=>{e.preventDefault();stop();flight=null;let old=view.dist;view.dist=clamp(old*Math.exp(clamp(e.deltaY,-160,160)*.0016),.95,450)
  let dx=(e.clientX-W/2)*(old-view.dist)*.67/H,dy=(e.clientY-(planar?focusY():H/2))*(old-view.dist)*.67/(H*Math.sin(view.pitch)),c=Math.cos(view.angle),s=Math.sin(view.angle)
  view.x=clamp(view.x+c*dx+s*dy,-49,49);view.z=clamp(view.z+c*dy-s*dx,-61,85);dirty=1}
-window.onkeydown=e=>{if(original.open)return;if(e.key==='Escape'){stop();if(!$('temple').hidden)$('leave').click();else{close();selected=null;dirty=1}}if(e.target.tagName==='INPUT')return
+window.onkeydown=e=>{if(e.key==='Escape'){stop();if(!$('temple').hidden)$('leave').click();else{close();selected=null;dirty=1}}if(e.target.tagName==='INPUT')return
  if(e.key==='/'){e.preventDefault();search()}
  if(e.key==='+'||e.key==='=')$('plus').click();if(e.key==='-')$('minus').click()
  if(!planar&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))go({angle:view.angle+(e.key==='ArrowLeft'?.35:-.35)})
@@ -651,7 +704,7 @@ async function start(){
 }
 function loop(t=0){
  requestAnimationFrame(loop)
- if(document.hidden||original.open||!$('temple').hidden)return
+ if(document.hidden||!$('temple').hidden)return
  let dt=Math.min(60,t-last);last=t
  if(flight){
   let {v,to,t:start,ms,rise}=flight,u=clamp((t-start)/ms,0,1),s=u*u*(3-2*u)

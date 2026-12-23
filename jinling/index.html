@@ -48,18 +48,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#bbd0d6}
 .hasPlan #bar{border-color:#163941;background:#163941}
 .hasPlan #scale,.hasPlan #foot{background:#fffdf3cf;border-radius:5px;padding:2px 5px}
 .hasPlan .panel label:has(#factor),.hasPlan .panel label:has([data-layer=build]),.hasPlan .panel label:has([data-layer=unknown]),.hasPlan .panel:has(#factor) p{display:none}
-#originalMap{position:fixed;inset:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:#fcf8ef;color:#412818}
-#originalMap header{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;background:#fff9ee}
-#originalMap button,#originalMap a{font-weight:600;color:#813e26;text-decoration:none}
-#originalMap #guideRoutes{background:#813e26;color:white;padding:6px 10px;border-radius:15px}
-@media(max-width:660px){#originalMap header{padding:0 6px;font-size:12px}#originalMap header span{display:none}#originalMap header button{padding:4px}#originalMap #guideRoutes{padding:5px 7px}}
-#originalMap iframe{display:block;width:100%;height:calc(100% - 48px);border:0}
-#waitingMap{position:absolute;top:48px;text-align:center;padding:20px;width:100%;background:#fcf8ef}
 @media(min-width:821px) and (max-width:1230px){.hasPlan #tools #find span{display:none}.hasPlan #tools #find{padding:9px}.hasPlan #tools #full{display:none}}
 @media(max-width:820px){
  #mapChoice button{width:32px;height:26px;font-size:12px}
  .hasPlan #tools #walkMap{padding:5px 8px;font-size:12px}
- .hasPlan #tools #full,#originalMap header span{display:none}
+ .hasPlan #tools #full{display:none}
  .hasPlan #right{top:49%}
 }
 @media(max-width:380px){.hasPlan #tools #walkMap{font-size:11px;padding:3px}.hasPlan .brand small{display:none}.hasPlan #tools #help{display:none}}
