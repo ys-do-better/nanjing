@@ -280,6 +280,49 @@ body:has(#legend:not([hidden])) #quickNJ,body:has(#box:not([hidden])) #quickNJ{d
 @media(min-width:821px) and (max-width:1380px){.hasPlan #tools #full,.hasPlan #tools #find span{display:none}}
 @media(min-width:821px) and (max-width:940px){.hasPlan #tools #walkMap{padding:5px;font-size:11px}#switch svg{display:none}#switch{left:48%}}
 @media(max-height:660px) and (min-width:821px){#filters{top:85px}#quickNJ{top:311px}}
+#cb{position:fixed;right:104px;top:100px;width:235px;padding:13px 17px;color:#b6ced3;font-size:12px;max-height:calc(100dvh - 238px);overflow:auto}
+#cb h2{margin:7px 0;color:white;font:600 22px var(--font)}
+#cb p{margin:6px 0 10px;line-height:1.65}
+.cbtop,.cbrow{display:flex;align-items:center;gap:8px}
+.cbtop,#cb a{color:var(--gold)}
+.cbtop button,.cbrow b{margin-left:auto}
+.cbtop button{font-size:19px;padding:0 6px}
+.cbgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.cbgrid button{background:#173846;padding:8px 4px;border-radius:7px;color:white}
+.cbgrid button[aria-pressed=true]{color:#122834;background:#ffdfaa}
+#cbKey{margin:12px 0;border-block:1px solid #fff2;padding:8px 0}
+.cbrow{padding:3px 0;font-variant-numeric:tabular-nums;color:#f4faf9}
+.cbrow i{width:10px;height:10px;border-radius:3px}
+#cbClear{accent-color:#55d4c8}
+.hasPlan #cb,body:has(#box:not([hidden])) #cb,body:has(#legend:not([hidden])) #cb{display:none}
+@media(max-width:820px){#cb{top:auto;bottom:101px;right:auto;left:12px;max-height:37dvh;width:215px}}
+#cbInfo{margin-top:9px;color:#ffdfa3;font-variant-numeric:tabular-nums}
+
+#jump{margin:10px 0;border-top:1px solid #ffffff24;padding-top:9px}
+#jump button{color:#a3e1df}#cb #lodNum{color:#ffda94;font-size:12px}
+#cb{max-height:calc(100dvh - 200px)}@media(max-width:820px){#cb{max-height:39dvh}}
+#sights,#times{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:7px 0}
+#sights button,#times button{border:1px solid #c5e9ee38;color:#ffe1ac;font-size:12px;padding:7px 0;border-radius:6px}
+#times button{color:#a9c8cc}#times .chosen,#sights button:hover{color:#112c39;background:#f2d299}
+#cb{top:80px;max-height:calc(100dvh - 180px);width:254px}#cb label{display:block;margin:7px 0}#lightChange{accent-color:#57cebd}
+@media(max-width:820px){#cb{top:auto;max-height:39dvh;width:220px}}
+
+#vista,#vToggle{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#vista button{flex:1;font-size:12px;color:#b1ece3;border:1px solid #93cbc857;padding:7px 0;border-radius:6px}
+#vista button:hover{background:#184754}#vToggle input{accent-color:#57cebd;vertical-align:middle;margin:0}
+#streetNote{color:#adcec4;font-size:11px}#cb{scrollbar-width:thin}#cb h2{font-size:20px}
+
+.shotNJ{display:flex;align-items:center;gap:7px;justify-content:space-between}.shotNJ button{background:#28505b;color:#d9f0e9;font-size:12px;padding:6px 9px;border-radius:6px}
+.shotNJ #groveView,.shotNJ #closeLens{background:#8adcca;color:#0b3031;font-weight:700}#photoToggle{accent-color:#7adcc8;vertical-align:middle}
+#cb #creditsNJ{display:block;font-size:11px;color:#b8ddd6;margin:0 0 9px}
+#cb:has(section[hidden]){padding:6px;width:auto;max-height:none}
+#cb .cbtop button{font:600 12px system-ui;width:auto;height:auto;padding:7px 10px;color:#f4dbac;border-radius:7px;background:#2b4454}
+#cb .cbtop #dataNJ{background:#9be0cf;color:#102d38;margin-right:6px}
+#cb{width:265px;right:78px}#detailOpts{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+#detailOpts input{accent-color:#73d3be;margin:0;vertical-align:middle}
+#focusInfo{color:#f9d595;font-size:12px;line-height:1.7;margin-bottom:9px}
+#sights .chosen{background:#f6d499;color:#162633}#overhead{color:#bdefeb;border-bottom:1px solid #83b1ac;padding:3px}
+@media(max-width:820px){#cb{width:259px}}
 </style><link rel="preload" as="image" href="./all.webp"><link rel="preload" as="image" href="./core.webp"><link rel="icon" href="data:,"></head><body><button class="glass" id="backNJ">退出纯地图</button><button class="glass" hidden id="releaseNJ">清除选区 ×</button>
 <canvas id="view" class="screen"></canvas><div class="vignette"></div><canvas id="marks" class="screen" aria-label="南京三维地图，拖动平移，右键拖动旋转，滚轮缩放"></canvas>
 <div class="brand"><div class="seal">南<br>京</div><div><h1>金陵四景</h1><small>南京文旅三维图谱</small></div></div>
@@ -324,4 +367,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./three.min.js"></script><script src="./map.js?v=skyline24"></script></body></html>
+<script src="./three.min.js"></script><script src="./map.js?v=nj397grove"></script></body></html>

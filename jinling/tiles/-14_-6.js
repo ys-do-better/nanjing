@@ -1,0 +1,1 @@
+window.njTile('-14_-6','BGyZ//8P0///YgAHPH9aAAMAAPz/8v8LAO7/DwD8/wRfmf//PdP//x4AB0B/WgADAAD+/wAA/v/8/wEA/P8EoZb///7T//9pAAdHf1oAAwAA+/8MAOL/AgDn//X/BCya//9M1f//IwAHTn9aAAMAAPz////8//3/AQD+/wQcmv//U9X//yEAB1B/WgADAAD+//r/BwD1/woA+/8ED5r//wzY//8kAAf4f1oAAwAAAQD6/wkA+v8JAAEA')
