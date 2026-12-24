@@ -420,6 +420,25 @@ body.inLake #parkDock{position:fixed;bottom:39px;left:50%;transform:translateX(-
 #parkDock button:not(.active):hover{color:#b9f5df;background:#204551}
 #parkDock button:focus-visible{outline:2px solid #efdc9e}
 body.inLake #scale{pointer-events:none}
+body.qMode>:not(#qinStage,script,style){display:none!important}
+#qinStage[hidden]{display:none!important}
+#qinStage{position:fixed;inset:0;z-index:3000;background:#102339;color:#fff7df;font:14px system-ui}
+#qinStage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#qinStage header{position:absolute;inset:0 0 auto;padding:25px 3% 54px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(#06101cbb,transparent);pointer-events:none}
+#qinStage strong{letter-spacing:.16em;font:600 26px serif;text-shadow:0 1px 5px #10131c}
+#qinStage small{display:block;margin-top:6px;color:#ffdfad;letter-spacing:.09em;font:12px system-ui}
+#qinStage button{pointer-events:auto;color:#fff3d9;border:0;background:#0a1c2edb;cursor:pointer;border-radius:20px;padding:10px 16px;font:500 14px system-ui}
+#qinStage nav{position:absolute;bottom:38px;left:50%;transform:translateX(-50%);display:flex;white-space:nowrap;background:#081925ed;border:1px solid #ffdd9b60;padding:6px;border-radius:25px;gap:3px}
+#qinStage nav button{background:none}
+#qinStage button:hover,#qinStage button.on{background:#ffdb9f;color:#34211b}
+#qinStage footer{position:absolute;bottom:8px;width:100%;text-align:center;font-size:11px;color:#fff6dfbb;pointer-events:none;text-shadow:0 1px 2px black}
+#scenes [data-v="5"]{color:#ffcf88}
+@media(max-width:740px){#qinStage header{padding:18px 14px 44px}#qinStage strong{font-size:20px}#qinStage nav{display:grid;grid-template-columns:repeat(3,1fr);bottom:32px}#qinStage button{font-size:12px;padding:9px 12px}#qinStage footer{font-size:10px}}
+
+#qinStage header>div{flex:1}
+#qinStage #qinMap{order:0;margin-left:6px}
+#qinStage header>button:first-of-type{order:1;margin-left:6px}
+@media(max-width:580px){#qinStage header small{max-width:150px;font-size:10px}#qinStage header button{font-size:11px;padding:8px}}
 </style></head><body><button class="glass" id="backNJ">退出纯地图</button><button class="glass" hidden id="releaseNJ">清除选区 ×</button>
 <canvas id="view" class="screen"></canvas><div class="vignette"></div><canvas id="marks" class="screen" aria-label="南京三维地图，拖动平移，右键拖动旋转，滚轮缩放"></canvas>
 <div class="brand"><div class="seal">南<br>京</div><div><h1>金陵四景</h1><small>南京文旅三维图谱</small></div></div>
@@ -464,4 +483,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./three.min.js"></script><script src="./map.js?v=xuanwu397v1"></script></body></html>
+<script src="./three.min.js"></script><script src="./map.js?v=qin397v1"></script></body></html>
