@@ -399,6 +399,27 @@ body #cb #dataNJ{font-size:12px}
 body #cb:has(section:not([hidden])) .cbtop{gap:4px}
 body #cb:has(section:not([hidden])) .cbtop button{padding:7px 5px}
 @media(min-width:821px){body #scenes button{min-width:70px;padding:6px 13px;font-size:13px}body #scenes svg{height:20px}}
+#parkDock,#parkLabels{display:none}
+body.inLake:not(.pure)>:is(#filters,#scenes,#switch,#research,#cb,#fly,#tools,#right,#legend,#hint,#quickNJ,#compare){display:none!important}
+body.inLake #parkLabels{display:block;position:fixed;inset:0;pointer-events:none;z-index:4}
+#parkLabels button{position:absolute;transform:translate(-50%,-100%);background:#102e37dd;color:#fff5da;border:1px solid #ffe5b15c;border-radius:16px;padding:6px 13px;font:600 15px system-ui;letter-spacing:2px;pointer-events:auto;white-space:nowrap;box-shadow:0 3px 10px #06202c44}
+#parkLabels button:after{content:'';position:absolute;left:50%;top:100%;height:13px;border-left:1px solid #fff1bb}
+#parkLabels button.active{background:#ffe3a6;color:#133238}
+body.inLake #parkDock{position:fixed;bottom:39px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:9px 12px;background:#0c2432f2;border:1px solid #abc8b850;border-radius:22px;z-index:6;max-width:96vw}
+#parkDock strong{padding:0 12px;color:#ffde9a;font:600 18px serif;letter-spacing:2px;white-space:nowrap}
+#parkDock button{white-space:nowrap;background:transparent;border-radius:18px;color:#e1f3ef;padding:9px 13px;font:500 14px system-ui}
+#parkDock button:hover,#parkDock button.active{background:#a4e5d5;color:#0b2e33}
+#parkDock button:last-child{color:#ffda95;border:1px solid #ffda9566}
+#parkDock button:last-child:hover{color:#072837}
+@media(max-width:780px){body.inLake #parkDock{width:max-content;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:6px;bottom:31px}#parkDock button{font-size:12px;padding:8px 10px}#parkDock strong{font-size:14px;padding:0 4px}#parkLabels button{font-size:12px;padding:5px 8px}}
+#scenes #parkEntry{color:#9af0da}
+@media(max-width:820px){#scenes #parkEntry{display:grid}#scenes button{font-size:10px!important}#scenes svg{width:23px}}
+#parkLabels button[hidden]{display:none!important}
+#parkLabels button:after{display:none}
+#parkLabels button.gate{color:#fff1c6;background:#59412ce8;font-size:12px;letter-spacing:1px;border-radius:6px}
+#parkDock button:not(.active):hover{color:#b9f5df;background:#204551}
+#parkDock button:focus-visible{outline:2px solid #efdc9e}
+body.inLake #scale{pointer-events:none}
 </style></head><body><button class="glass" id="backNJ">退出纯地图</button><button class="glass" hidden id="releaseNJ">清除选区 ×</button>
 <canvas id="view" class="screen"></canvas><div class="vignette"></div><canvas id="marks" class="screen" aria-label="南京三维地图，拖动平移，右键拖动旋转，滚轮缩放"></canvas>
 <div class="brand"><div class="seal">南<br>京</div><div><h1>金陵四景</h1><small>南京文旅三维图谱</small></div></div>
@@ -443,4 +464,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./three.min.js"></script><script src="./map.js?v=pure397"></script></body></html>
+<script src="./three.min.js"></script><script src="./map.js?v=xuanwu397v1"></script></body></html>
