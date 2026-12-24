@@ -235,7 +235,28 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#bbd0d6}
  #atlas #aPanel{top:auto!important}
 }
 @media(max-width:370px){#atlas .atTitle label{font-size:0}#atlas .atTitle select{font-size:12px}}
-</style><link rel="preload" as="image" href="./all.webp"><link rel="preload" as="image" href="./core.webp"><link rel="icon" href="data:,"></head><body>
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button,#legend select,#legend button{background:#143545;border:1px solid #99dcda40;padding:6px 9px;color:#dbefef;border-radius:9px;font-size:12px}
+.chips button:hover,.chips button[aria-pressed=true],#legend button{background:#255360;border-color:#8ddacd;color:#ffdf9d}
+#legend select{padding:4px;margin-right:3px}
+#legend{width:max-content;max-width:225px;pointer-events:auto}
+.spectrum{margin:8px 0;height:6px;border-radius:5px;background:linear-gradient(90deg,#1686ae,#47dfc4,#ffc26b,#ff5c29)}
+#legend button{margin-top:7px}
+#hours,progress,meter{width:100%;accent-color:#89decf}
+#box details{margin:9px 0;color:var(--gold)}
+#brush{position:fixed;inset:0;z-index:100;cursor:crosshair;touch-action:none}
+#brush button,#backNJ{position:fixed;left:50%;transform:translateX(-50%);top:16px;padding:11px 17px;z-index:101;color:#ffdda4}
+#brush i{position:fixed;pointer-events:none;border:1px solid #ffd893;background:#4ee6da33}
+body:not(.pure) #backNJ,.pure>:not(.screen,#plan,#backNJ,#foot,.vignette,script,style){display:none!important}
+#tools #day{width:auto;padding:7px 11px;border-radius:24px;font-size:13px;color:var(--gold)}
+#releaseNJ{position:fixed;bottom:119px;left:50%;transform:translateX(-50%);padding:7px 12px;color:#b7f5eb}
+@media(max-width:1180px){#tools #find span,#tools #full{display:none}}
+@media(max-width:820px){#legend:not([hidden]){display:block;bottom:103px;left:10px;top:auto;font-size:11px;padding:9px}body:has(#box:not([hidden])) #legend{display:none}#tools #day{padding:6px 9px;font-size:12px}#releaseNJ{bottom:90px}#box{overscroll-behavior:contain}}
+#releaseNJ{z-index:6}
+#releaseNJ[hidden]{display:none}
+body:has(#box:not([hidden])) #releaseNJ{left:30%;bottom:110px}
+@media(max-width:820px){body:has(#box:not([hidden])) #releaseNJ{display:none}}
+</style><link rel="preload" as="image" href="./all.webp"><link rel="preload" as="image" href="./core.webp"><link rel="icon" href="data:,"></head><body><button class="glass" id="backNJ">退出纯地图</button><button class="glass" hidden id="releaseNJ">清除选区 ×</button>
 <canvas id="view" class="screen"></canvas><div class="vignette"></div><canvas id="marks" class="screen" aria-label="南京三维地图，拖动平移，右键拖动旋转，滚轮缩放"></canvas>
 <div class="brand"><div class="seal">南<br>京</div><div><h1>金陵四景</h1><small>南京文旅三维图谱</small></div></div>
 <nav class="glass" id="switch"></nav><div id="tools"></div>
